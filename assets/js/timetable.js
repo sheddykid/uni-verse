@@ -23,12 +23,24 @@ async function loadData(){
  events=data||[]; renderCalendar();
 }
 async function loadCourses(){
- let q=supabase.from("courses").select("id,code,title").eq("is_active",true).order("code");
- if(session.profile.role!=="admin" && session.profile.department_id){
-  const {data,error}=await supabase.from("courses").select("id,code,title,course_departments!inner(department_id)").eq("is_active",true).eq("course_departments.department_id",session.profile.department_id).order("code");
-  if(!error) courses=data||[];
- } else { const {data,error}=await q; if(!error) courses=data||[]; }
- const select=$("#event-course"); courses.forEach(c=>select.add(new Option(c.code+" — "+c.title,c.id)));
+ const select=$("#event-course");
+ select.replaceChildren(new Option("No course selected",""));
+ courses=[];
+ if(!session.profile.department_id){
+  setStatus("Your profile has no department assigned. Course options are unavailable.");
+  return;
+ }
+ const {data,error}=await supabase.from("courses")
+  .select("id,code,title,course_departments!inner(department_id)")
+  .eq("is_active",true)
+  .eq("course_departments.department_id",session.profile.department_id)
+  .order("code");
+ if(error){
+  setStatus("Could not load department courses. "+error.message);
+  return;
+ }
+ courses=data||[];
+ courses.forEach(c=>select.add(new Option(c.code+" — "+c.title,c.id)));
 }
 function renderCalendar(){
  $("#calendar-grid").className="calendar-grid";
