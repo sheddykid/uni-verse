@@ -7,6 +7,32 @@ const verifyMessage = document.querySelector("#verify-message");
 const countdown = document.querySelector("#recovery-countdown");
 const resendButton = document.querySelector("#resend-code");
 const otpInput = document.querySelector("#recovery-otp");
+const otpDigits = [...verifyForm.querySelectorAll(".otp-digit")];
+
+function syncOtpDigits() {
+  otpInput.value = otpDigits.map(input => input.value).join("");
+}
+
+otpDigits.forEach((input, index) => {
+  input.addEventListener("input", () => {
+    input.value = input.value.replace(/\\D/g, "").slice(-1);
+    syncOtpDigits();
+    if (input.value && index < otpDigits.length - 1) otpDigits[index + 1].focus();
+  });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Backspace" && !input.value && index > 0) otpDigits[index - 1].focus();
+    if (event.key === "ArrowLeft" && index > 0) otpDigits[index - 1].focus();
+    if (event.key === "ArrowRight" && index < otpDigits.length - 1) otpDigits[index + 1].focus();
+  });
+  input.addEventListener("paste", event => {
+    const pasted = (event.clipboardData?.getData("text") || "").replace(/\\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    event.preventDefault();
+    otpDigits.forEach((digit, i) => digit.value = pasted[i] || "");
+    syncOtpDigits();
+    otpDigits[Math.min(pasted.length, 6) - 1]?.focus();
+  });
+});
 const RESEND_SECONDS = 60;
 const OTP_SECONDS = 10 * 60;
 let email = "";
@@ -54,6 +80,8 @@ async function sendRecoveryCode() {
   verifyForm.hidden = false;
   requestForm.hidden = true;
   otpInput.value = "";
+  otpDigits.forEach(input => input.value = "");
+  otpDigits[0].focus();
   showMessage(verifyMessage, "If an account exists for that email, a verification code has been sent.", true);
   startTimers();
 }
@@ -87,6 +115,7 @@ resendButton.addEventListener("click", async () => {
 
 verifyForm.addEventListener("submit", async event => {
   event.preventDefault();
+  syncOtpDigits();
   const token = otpInput.value.trim();
   if (!/^\d{6}$/.test(token)) return showMessage(verifyMessage, "Enter the six-digit code.");
   const button = verifyForm.querySelector('button[type="submit"]');
