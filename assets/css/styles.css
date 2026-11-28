@@ -980,3 +980,16 @@ html[data-theme="dark"] .video-upload-progress-head strong{
 html[data-theme="dark"] .upload-progress-failed .upload-progress-track>span{
  background:#ff737f;
 }
+
+
+/* Keep the administrator hamburger at the left edge of the header. */
+.admin-page .topbar>#admin-navigation{
+ margin-left:0;
+ margin-right:auto;
+ position:relative;
+ z-index:3;
+ flex:0 0 auto;
+}
+.admin-page .topbar>#admin-navigation .admin-menu-trigger{
+ margin:0;
+}
