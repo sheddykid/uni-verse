@@ -993,3 +993,17 @@ html[data-theme="dark"] .upload-progress-failed .upload-progress-track>span{
 .admin-page .topbar>#admin-navigation .admin-menu-trigger{
  margin:0;
 }
+
+
+/* Quiz history cards must use the active theme, not a fixed white surface. */
+html[data-theme="dark"] .quiz-history-card{
+  background:var(--surface);
+  color:var(--text);
+  border-color:var(--border);
+}
+html[data-theme="dark"] .quiz-history-details{
+  border-color:var(--border);
+}
+html[data-theme="dark"] .quiz-history-review{
+  border-color:var(--border);
+}
