@@ -932,3 +932,51 @@ html[data-theme="dark"] .upload-progress{background:var(--surface-soft);border-c
 .admin-table-pagination-controls{display:flex;gap:8px}
 .admin-table-pagination-controls .btn{padding:7px 12px;font-size:.78rem}
 @media(max-width:600px){.admin-table-pagination{align-items:flex-start;flex-direction:column}.admin-table-pagination-controls{width:100%}.admin-table-pagination-controls .btn{flex:1}}
+
+
+/* Consistent centered UNI-VERSE header across student and admin pages. */
+.topbar>.brand{
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ white-space:nowrap;
+ z-index:1;
+}
+.topbar>#user-label,.topbar>div{
+ position:relative;
+ z-index:2;
+ margin-left:auto;
+}
+@media(max-width:420px){
+ .topbar>.brand{font-size:.88rem}
+}
+
+/* Complete dark-theme treatment for generation and upload progress UI. */
+html[data-theme="dark"] .generation-progress{
+ background:var(--surface);
+ border-color:var(--border);
+}
+html[data-theme="dark"] .generation-progress-copy{
+ color:var(--text);
+}
+html[data-theme="dark"] .generation-progress-track,
+html[data-theme="dark"] .upload-progress-track,
+html[data-theme="dark"] .video-upload-progress .generation-progress-track{
+ background:#34445f;
+}
+html[data-theme="dark"] .generation-progress-track span,
+html[data-theme="dark"] .upload-progress-track>span,
+html[data-theme="dark"] .video-upload-progress .generation-progress-track span{
+ background:#91a0ff;
+}
+html[data-theme="dark"] .upload-progress-heading,
+html[data-theme="dark"] .video-upload-progress-head{
+ color:var(--muted);
+}
+html[data-theme="dark"] .upload-progress-heading strong,
+html[data-theme="dark"] .video-upload-progress-head strong{
+ color:var(--text);
+}
+html[data-theme="dark"] .upload-progress-failed .upload-progress-track>span{
+ background:#ff737f;
+}
