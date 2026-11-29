@@ -1,4 +1,5 @@
 import { supabase, showMessage, enablePasswordToggles } from "./supabase.js";
+import { rememberAccount } from "./account-switcher.js";
 const form = document.querySelector("#login-form");
 enablePasswordToggles(form || document);
 const isEmailConfirmation =
@@ -54,6 +55,7 @@ form?.addEventListener("submit", async (event) => {
     showMessage(message, "Your account profile is not ready. Contact an administrator.");
     button.disabled = false; return;
   }
+  rememberAccount(data.session, { role: profile.role });
   const currentPath = location.pathname.split("/").pop() || "";
   const adminPage = currentPath === "admin-login" || currentPath === "admin-login.html";
   if (adminPage && profile.role !== "admin") {
