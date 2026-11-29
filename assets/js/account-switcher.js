@@ -31,9 +31,9 @@ export function rememberAccount(session, profile = {}) {
   writeAccounts(accounts.slice(0, 8));
 }
 
-export function mountAccountSwitcher(drawer, currentSession) {
+export function mountAccountSwitcher(drawer, currentSession, currentProfile = {}) {
   if (!drawer || !currentSession?.user) return;
-  rememberAccount(currentSession, {});
+  rememberAccount(currentSession, currentProfile);
   const style = document.createElement("style");
   style.textContent = `
     .universe-account-switch{width:100%;margin:10px 0;padding:12px 14px;border:1px solid var(--border,#d8deea);border-radius:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
