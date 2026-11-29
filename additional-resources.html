@@ -1,33 +1,40 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-lock="light">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
 <title>UNI-VERSE | Additional Resources</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261124">
+<script src="./assets/js/theme-init.js"></script>
 <link rel="stylesheet" href="./assets/css/styles.css?v=header-dark-progress-20261128">
-<script src="./assets/js/theme-init.js?v=theme-lock-20261125"></script>
-<style>
-.resource-content{width:min(100%,900px);margin:0 auto}
-.resource-content h2{margin:28px 0 10px;font-size:1.08rem}
-.resource-content p,.resource-content li{color:var(--muted,#778198);line-height:1.75;font-size:.94rem}
-.resource-content ul{padding-left:22px}
-.resource-content .updated{font-size:.82rem}
-.resource-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.resource-content a:not(.btn){color:#5365e8}
-.resource-callout{padding:14px 16px;border:1px solid #e7eaf1;border-radius:12px;background:#f7f8fc;margin:18px 0}
-</style>
 </head>
-<body class="simple-page">
-<main class="form-card wide resource-content">
-<p class="eyebrow">UNI-VERSE</p>
-<h1>Additional Resources</h1><p class="muted">Find help, platform policies and important legal information about UNI-VERSE.</p>
-<div class="settings-preference-actions" style="display:grid;gap:12px;margin-top:24px">
-<a class="btn secondary" href="./help-center.html">Help Center</a>
-<a class="btn secondary" href="./terms.html">Terms of Service</a>
-<a class="btn secondary" href="./privacy-policy.html">Privacy Policy</a>
-<a class="btn secondary" href="./cookie-use.html">Cookie Use</a>
-<a class="btn secondary" href="./legal-notices.html">Legal Notices</a>
-</div>
-<div class="resource-actions"><a class="btn secondary" href="./additional-resources.html">← Additional Resources</a><a class="btn secondary" href="./settings.html">Settings</a></div>
+<body>
+<header class="topbar">
+  <a class="brand" href="./student.html"><span class="brand-mark small">U</span> UNI-VERSE</a>
+</header>
+<main class="dashboard resource-dashboard additional-resources-page">
+  <a class="settings-back" href="./student.html">← Back to dashboard</a>
+  <p class="eyebrow">UNI-VERSE</p>
+  <h1>Additional Resources</h1>
+  <p class="muted hub-intro">Find help, platform policies and important legal information about UNI-VERSE.</p>
+  <nav class="additional-resource-list" aria-label="Additional resources">
+    <a href="./help-center.html"><span>Help Center</span><span aria-hidden="true">→</span></a>
+    <a href="./terms.html"><span>Terms of Service</span><span aria-hidden="true">→</span></a>
+    <a href="./privacy-policy.html"><span>Privacy Policy</span><span aria-hidden="true">→</span></a>
+    <a href="./cookie-use.html"><span>Cookie Use</span><span aria-hidden="true">→</span></a>
+    <a href="./legal-notices.html"><span>Legal Notices</span><span aria-hidden="true">→</span></a>
+  </nav>
 </main>
-</body></html>
+<style>
+.additional-resources-page{max-width:900px}
+.additional-resource-list{display:grid;max-width:720px;margin-top:30px}
+.additional-resource-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 2px;border-bottom:1px solid var(--border);color:var(--text);font-weight:700;text-decoration:none;transition:color .15s,padding .15s}
+.additional-resource-list a:first-child{border-top:1px solid var(--border)}
+.additional-resource-list a span:last-child{color:var(--muted);font-size:1.2rem}
+.additional-resource-list a:hover{color:var(--primary,#5365e8);padding-left:8px}
+html[data-theme="dark"] .additional-resource-list a{border-color:var(--border);color:var(--text)}
+html[data-theme="dark"] .additional-resource-list a:hover{color:#aab4ff}
+</style>
+</body>
+</html>
