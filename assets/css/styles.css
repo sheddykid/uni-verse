@@ -1095,3 +1095,10 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
  .settings-preference-actions .btn,.settings-switch-account{width:100%}
  .settings-page-signout{margin-top:30px}
 }
+
+
+/* Keep account switching and permanent deletion as separate settings sections. */
+.settings-switching-section .settings-switch-account{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;margin-top:4px}
+.settings-account-deletion .settings-account-danger{margin-top:14px;padding-top:16px;border-top:1px solid var(--border)}
+.settings-account-deletion .settings-account-danger>p{line-height:1.6;margin:0 0 13px}
+@media(max-width:520px){.settings-switching-section .settings-switch-account{width:100%}}
