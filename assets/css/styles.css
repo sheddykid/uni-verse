@@ -1114,3 +1114,9 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
 .settings-profile-content{padding:16px 2px 8px;border-top:1px solid var(--border)}
 .settings-profile-content .settings-profile-grid{margin-top:0}
 .settings-profile-content .settings-form{margin-top:18px}
+
+
+/* Match Security section outer padding to the other Settings cards. */
+.settings-section.settings-security{padding:clamp(18px,3vw,26px);overflow:hidden}
+.settings-security-details>summary{padding:12px 0}
+.settings-security-content{padding:0 0 8px}
