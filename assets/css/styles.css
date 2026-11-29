@@ -1041,3 +1041,32 @@ html[data-theme="dark"] .quiz-history-review{
 html[data-theme="dark"] .switch-accounts-symbol,html[data-theme="dark"] .switch-account-avatar{background:#27345d;color:#b6c0ff}
 html[data-theme="dark"] .switch-account-card.is-current{background:color-mix(in srgb,#7182ff 12%,var(--surface));border-color:#6675d7}
 @media(max-width:560px){.switch-accounts-page{padding:28px 16px}.switch-account-card{gap:10px;padding:11px}.switch-account-avatar{width:40px;height:40px;flex-basis:40px}.switch-account-action .btn{min-width:72px;padding:8px 10px}.switch-account-action.current{max-width:105px;line-height:1.35}.switch-accounts-footer{align-items:stretch;flex-direction:column}.switch-accounts-footer .btn{width:100%}}
+
+
+/* Settings navigation and compact security disclosure */
+.student-drawer-footer-links{margin-top:auto;padding-top:12px;border-top:1px solid #edf0f5}
+.student-drawer-settings-link{margin-bottom:10px;background:#f5f6ff;color:#4657d3}
+.student-drawer-settings-link:hover{background:#e9ecff}
+.student-drawer-signout{margin-top:0}
+html[data-theme="dark"] .student-drawer-footer-links{border-color:#29354b}
+html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#d5dcff}
+.settings-preference-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.settings-preference-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.settings-security{padding:0;overflow:hidden}
+.settings-security-details>summary{display:flex;align-items:center;gap:14px;min-height:76px;padding:18px 22px;list-style:none;cursor:pointer}
+.settings-security-details>summary::-webkit-details-marker{display:none}
+.settings-security-title{flex:0 0 auto;font-size:1.12rem;font-weight:750;color:var(--text)}
+.settings-security-description{flex:1;min-width:0;color:var(--muted);font-size:.82rem;line-height:1.45}
+.settings-security-chevron{flex:0 0 auto;color:var(--muted);font-size:1.3rem;transition:transform .18s}
+.settings-security-details[open] .settings-security-chevron{transform:rotate(180deg)}
+.settings-security-content{padding:0 clamp(18px,3vw,26px) 24px;border-top:1px solid var(--border)}
+.settings-security-content>p{margin:16px 0 0}
+.settings-security-content .settings-form{margin-top:16px}
+@media(max-width:520px){
+ .settings-security-details>summary{align-items:flex-start;gap:8px;flex-wrap:wrap;padding:17px}
+ .settings-security-title{width:calc(100% - 26px)}
+ .settings-security-description{order:3;flex:1 1 100%;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .settings-security-chevron{margin-left:auto}
+ .settings-preference-actions{flex-direction:column}
+ .settings-preference-actions .btn{width:100%}
+}
