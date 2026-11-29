@@ -1,4 +1,5 @@
 import { supabase, requireProfile } from "./supabase.js";
+import { mountAccountSwitcher } from "./account-switcher.js";
 
 const session = await requireProfile();
 if (session && session.profile.role !== "admin") {
@@ -33,6 +34,8 @@ if (session && session.profile.role !== "admin") {
   const $ = selector => mount.querySelector(selector);
   const trigger = $(".student-menu-trigger"), drawer = $(".student-drawer"), backdrop = $(".student-drawer-backdrop");
   window.mountThemeMenuItem?.(drawer);
+  const { data: authData } = await supabase.auth.getSession();
+  mountAccountSwitcher(drawer, authData.session);
   function setDrawer(open) {
     drawer.classList.toggle("is-open", open);
     drawer.setAttribute("aria-hidden", String(!open));
