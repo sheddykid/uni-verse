@@ -1,9 +1,7 @@
 import { supabase, requireProfile } from "./supabase.js";
-import { mountAccountSwitcher } from "./account-switcher.js";
 
 const links = [
   ["./student.html", "⌂", "Learning hub"],
-  ["./settings.html", "⚙", "Settings"],
   ["./notes.html", "▤", "Course notes"],
   ["./past-questions.html", "✎", "Past questions"],
   ["./quizzes.html", "✓", "Quizzes"],
@@ -29,6 +27,7 @@ if (session) {
         <button class="student-drawer-close" type="button" aria-label="Close menu">×</button>
       </div>
       <nav class="student-drawer-links" aria-label="Student pages"></nav>
+      <div class="student-drawer-footer-links"></div>
       <button class="student-drawer-signout" type="button">Sign out</button>
     </aside>
     <div class="contact-widget">
@@ -54,11 +53,8 @@ if (session) {
   // The trigger is moved from the mount into the top bar above, so query it from the document.
   const trigger = document.querySelector(".topbar .student-menu-trigger");
   const drawer = $(".student-drawer");
-  window.mountThemeMenuItem?.(drawer);
   const backdrop = $(".student-drawer-backdrop");
   const profile = session.profile;
-  const { data: authData } = await supabase.auth.getSession();
-  mountAccountSwitcher(drawer, { ...authData.session, user: authData.session?.user }, session.profile);
   $(".student-profile-name").textContent = profile.full_name || "Student";
   const matricLabel = $(".student-profile-matric");
   matricLabel.textContent = profile.matric_number || session.user.email || "Matric number unavailable";
@@ -107,6 +103,12 @@ if (session) {
     nav.append(adminViewLink);
   }
   nav.append(videoGroup);
+
+  const settingsLink = document.createElement("a");
+  settingsLink.href = "./settings.html";
+  settingsLink.className = "student-drawer-link student-drawer-settings-link";
+  settingsLink.innerHTML = '<span class="student-drawer-link-icon" aria-hidden="true">⚙</span><span>Settings</span>';
+  $(".student-drawer-footer-links").append(settingsLink);
 
   function setDrawer(open) {
     drawer.classList.toggle("is-open", open);
