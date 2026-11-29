@@ -1,4 +1,5 @@
 import { supabase, requireProfile } from "./supabase.js";
+import { mountAccountSwitcher } from "./account-switcher.js";
 
 const links = [
   ["./student.html", "⌂", "Learning hub"],
@@ -56,6 +57,8 @@ if (session) {
   window.mountThemeMenuItem?.(drawer);
   const backdrop = $(".student-drawer-backdrop");
   const profile = session.profile;
+  const { data: authData } = await supabase.auth.getSession();
+  mountAccountSwitcher(drawer, authData.session);
   $(".student-profile-name").textContent = profile.full_name || "Student";
   const matricLabel = $(".student-profile-matric");
   matricLabel.textContent = profile.matric_number || session.user.email || "Matric number unavailable";
