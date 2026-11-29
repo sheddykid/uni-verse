@@ -16,13 +16,14 @@ function writeAccounts(accounts) {
 
 export function rememberAccount(session, profile = {}) {
   if (!session?.user?.id || !session?.refresh_token) return;
+  const existing = readAccounts().find(item => item.user.id === session.user.id);
   const accounts = readAccounts().filter(item => item.user.id !== session.user.id);
   accounts.unshift({
     user: { id: session.user.id, email: session.user.email || "" },
     profile: {
-      full_name: profile.full_name || "",
-      matric_number: profile.matric_number || "",
-      role: profile.role || "student"
+      full_name: profile.full_name || existing?.profile?.full_name || "",
+      matric_number: profile.matric_number || existing?.profile?.matric_number || "",
+      role: profile.role || existing?.profile?.role || "student"
     },
     session,
     saved_at: new Date().toISOString()
