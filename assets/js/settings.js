@@ -1,4 +1,5 @@
 import { supabase, requireProfile, showMessage, enablePasswordToggles } from "./supabase.js";
+import { rememberAccount } from "./account-switcher.js";
 
 const hasRequiredPasswordCharacters = password =>
   /[a-z]/.test(password) && /[A-Z]/.test(password) && /[0-9]/.test(password) &&
@@ -8,6 +9,8 @@ const hasRequiredPasswordCharacters = password =>
 const session = await requireProfile();
 if (session) {
   const { user, profile } = session;
+  const { data: activeSession } = await supabase.auth.getSession();
+  if (activeSession.session) rememberAccount(activeSession.session, profile);
   const $ = selector => document.querySelector(selector);
   $("#dashboard-link").href = profile.role === "admin" ? "./admin.html" : "./student.html";
   $("#user-label").textContent = user.email || "";
