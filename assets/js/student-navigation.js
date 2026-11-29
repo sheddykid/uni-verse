@@ -58,7 +58,7 @@ if (session) {
   const backdrop = $(".student-drawer-backdrop");
   const profile = session.profile;
   const { data: authData } = await supabase.auth.getSession();
-  mountAccountSwitcher(drawer, authData.session);
+  mountAccountSwitcher(drawer, { ...authData.session, user: authData.session?.user }, session.profile);
   $(".student-profile-name").textContent = profile.full_name || "Student";
   const matricLabel = $(".student-profile-matric");
   matricLabel.textContent = profile.matric_number || session.user.email || "Matric number unavailable";
