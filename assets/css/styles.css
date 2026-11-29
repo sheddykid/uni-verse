@@ -1102,3 +1102,15 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
 .settings-account-deletion .settings-account-danger{margin-top:14px;padding-top:16px;border-top:1px solid var(--border)}
 .settings-account-deletion .settings-account-danger>p{line-height:1.6;margin:0 0 13px}
 @media(max-width:520px){.settings-switching-section .settings-switch-account{width:100%}}
+
+
+/* Collapsible profile details, matching the compact Security section. */
+.settings-profile-heading h2{margin:0 0 7px}
+.settings-profile-heading p{margin:0;line-height:1.5}
+.settings-profile-details{margin-top:17px;border-top:1px solid var(--border)}
+.settings-profile-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 2px;list-style:none;cursor:pointer}
+.settings-profile-details>summary::-webkit-details-marker{display:none}
+.settings-profile-toggle-label{font-size:.88rem;font-weight:700;color:var(--text)}
+.settings-profile-content{padding:16px 2px 8px;border-top:1px solid var(--border)}
+.settings-profile-content .settings-profile-grid{margin-top:0}
+.settings-profile-content .settings-form{margin-top:18px}
