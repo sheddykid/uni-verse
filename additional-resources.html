@@ -28,13 +28,13 @@
 </main>
 <style>
 .additional-resources-page{max-width:900px}
-.additional-resource-list{display:grid;max-width:720px;margin-top:30px}
-.additional-resource-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 2px;border-bottom:1px solid var(--border);color:var(--text);font-weight:700;text-decoration:none;transition:color .15s,padding .15s}
-.additional-resource-list a:first-child{border-top:1px solid var(--border)}
-.additional-resource-list a span:last-child{color:var(--muted);font-size:1.2rem}
-.additional-resource-list a:hover{color:var(--primary,#5365e8);padding-left:8px}
-html[data-theme="dark"] .additional-resource-list a{border-color:var(--border);color:var(--text)}
-html[data-theme="dark"] .additional-resource-list a:hover{color:#aab4ff}
+.additional-resources-page .additional-resource-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch;width:100%;max-width:720px;margin-top:30px}
+.additional-resources-page .additional-resource-list>a{display:flex!important;grid-column:1/-1;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:16px;padding:17px 2px;border-bottom:1px solid var(--border);color:var(--text);font-weight:700;text-decoration:none;transition:color .15s,padding .15s}
+.additional-resources-page .additional-resource-list>a:first-child{border-top:1px solid var(--border)}
+.additional-resources-page .additional-resource-list>a span:last-child{color:var(--muted);font-size:1.2rem}
+.additional-resources-page .additional-resource-list>a:hover{color:var(--primary,#5365e8);padding-left:8px}
+html[data-theme="dark"] .additional-resources-page .additional-resource-list>a{border-color:var(--border);color:var(--text)}
+html[data-theme="dark"] .additional-resources-page .additional-resource-list>a:hover{color:#aab4ff}
 </style>
 </body>
 </html>
