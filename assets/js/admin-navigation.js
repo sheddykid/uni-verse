@@ -35,7 +35,7 @@ if (session && session.profile.role !== "admin") {
   const trigger = $(".student-menu-trigger"), drawer = $(".student-drawer"), backdrop = $(".student-drawer-backdrop");
   window.mountThemeMenuItem?.(drawer);
   const { data: authData } = await supabase.auth.getSession();
-  mountAccountSwitcher(drawer, authData.session);
+  mountAccountSwitcher(drawer, authData.session, session.profile);
   function setDrawer(open) {
     drawer.classList.toggle("is-open", open);
     drawer.setAttribute("aria-hidden", String(!open));
