@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827">
+<title>UNI-VERSE | Switch accounts</title>
+<script src="./assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="./assets/css/styles.css?v=switch-accounts-page-20261129">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./student.html"><span class="brand-mark small">U</span> UNI-VERSE</a></header>
+<main class="dashboard switch-accounts-page">
+<a class="settings-back" href="./student.html" id="back-dashboard">← Back to dashboard</a>
+<section class="switch-accounts-intro">
+<div class="switch-accounts-symbol" aria-hidden="true">⇄</div>
+<p class="eyebrow">UNI-VERSE ACCOUNT</p>
+<h1>Switch accounts</h1>
+<p class="muted">Choose which saved account you want to use. You can switch without entering your password again.</p>
+</section>
+<section class="switch-accounts-panel" aria-labelledby="saved-heading">
+<div class="switch-accounts-panel-head"><div><h2 id="saved-heading">Your accounts</h2><p class="muted">Accounts saved on this browser</p></div><span class="switch-account-count" id="account-count">Loading…</span></div>
+<div id="saved-accounts" class="switch-accounts-list"><p class="muted">Loading your saved accounts…</p></div>
+<p id="switch-status" class="message switch-status" role="status" aria-live="polite"></p>
+<div class="switch-accounts-footer"><div><strong>Need another account?</strong><p class="muted">Sign in with a different UNI-VERSE account to add it to this list.</p></div><button class="btn primary" type="button" id="add-account">＋ Add another account</button></div>
+<p class="switch-accounts-footnote">For security, saved sign-ins are kept in this browser only. Never save accounts on a shared or public device.</p>
+</section>
+</main>
+<script type="module" src="./assets/js/switch-accounts.js"></script>
+<script type="module" src="./assets/js/theme.js"></script>
+</body></html>
