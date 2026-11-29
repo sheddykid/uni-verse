@@ -1070,3 +1070,28 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
  .settings-preference-actions{flex-direction:column}
  .settings-preference-actions .btn{width:100%}
 }
+
+
+/* Refined settings hierarchy: security description below heading, separate account area. */
+.settings-security-heading h2{margin:0 0 7px}
+.settings-security-heading p{margin:0;line-height:1.5}
+.settings-security-details{margin-top:17px;border-top:1px solid var(--border)}
+.settings-security-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 2px;list-style:none;cursor:pointer}
+.settings-security-details>summary::-webkit-details-marker{display:none}
+.settings-security-toggle-label{font-size:.88rem;font-weight:700;color:var(--text)}
+.settings-security-chevron{flex:0 0 auto;color:var(--muted);font-size:1.25rem;transition:transform .18s}
+.settings-security-details[open] .settings-security-chevron{transform:rotate(180deg)}
+.settings-security-content{padding:0 2px 8px;border-top:1px solid var(--border)}
+.settings-security-content>p{margin:15px 0 0}
+.settings-security-content .settings-form{margin-top:15px}
+.settings-preferences .settings-preference-actions{margin-top:16px}
+.settings-account-management>p{margin-bottom:16px}
+.settings-switch-account{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.settings-account-danger{margin-top:22px;padding-top:19px;border-top:1px solid var(--border)}
+.settings-account-danger>p{line-height:1.6;margin-bottom:12px}
+.settings-page-signout{display:block;width:100%;margin-top:28px}
+@media(max-width:520px){
+ .settings-preference-actions{flex-direction:column}
+ .settings-preference-actions .btn,.settings-switch-account{width:100%}
+ .settings-page-signout{margin-top:30px}
+}
