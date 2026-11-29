@@ -1007,3 +1007,37 @@ html[data-theme="dark"] .quiz-history-details{
 html[data-theme="dark"] .quiz-history-review{
   border-color:var(--border);
 }
+
+
+/* Dedicated account switching page */
+.switch-accounts-page{max-width:820px;padding-top:34px}
+.switch-accounts-intro{max-width:600px;margin:14px 0 28px}
+.switch-accounts-symbol{display:grid;place-items:center;width:54px;height:54px;margin-bottom:20px;border-radius:16px;background:#e9ecff;color:#5365e8;font-size:1.8rem;font-weight:700}
+.switch-accounts-intro h1{margin:0 0 10px;font-size:clamp(2rem,5vw,2.8rem)}
+.switch-accounts-intro>.muted{max-width:540px;line-height:1.7}
+.switch-accounts-panel{padding:clamp(18px,4vw,28px);border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 14px 40px #1018280a}
+.switch-accounts-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.switch-accounts-panel-head h2{margin:0 0 5px;font-size:1.15rem}
+.switch-accounts-panel-head p{margin:0;font-size:.83rem}
+.switch-account-count{padding:6px 10px;border-radius:99px;background:var(--surface-soft);color:var(--muted);font-size:.75rem;font-weight:700;white-space:nowrap}
+.switch-accounts-list{display:grid;gap:11px}
+.switch-account-card{display:flex;align-items:center;gap:14px;min-width:0;padding:14px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}
+.switch-account-card.is-current{border-color:#8794f0;background:color-mix(in srgb,#5365e8 6%,var(--surface))}
+.switch-account-avatar{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#e9ecff;color:#5365e8;font-weight:800}
+.switch-account-info{display:grid;gap:5px;min-width:0;flex:1}
+.switch-account-info strong{overflow-wrap:anywhere;font-size:.9rem}
+.switch-account-info span{overflow-wrap:anywhere;color:var(--muted);font-size:.78rem}
+.switch-account-action{flex:0 0 auto}
+.switch-account-action .btn{min-width:88px;padding:9px 13px;font-size:.8rem}
+.switch-account-action.current{color:#3b8a61;font-size:.75rem;font-weight:750;text-align:right}
+.switch-account-empty{padding:24px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);text-align:center;line-height:1.6}
+.switch-accounts-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding-top:20px;border-top:1px solid var(--border)}
+.switch-accounts-footer strong{font-size:.9rem}
+.switch-accounts-footer p{margin:5px 0 0;font-size:.78rem;line-height:1.5}
+.switch-accounts-footer .btn{flex:0 0 auto}
+.switch-accounts-footnote{margin:18px 0 0;color:var(--muted);font-size:.72rem;line-height:1.55}
+.switch-status:empty{display:none}
+.switch-status.error{color:#c04450}
+html[data-theme="dark"] .switch-accounts-symbol,html[data-theme="dark"] .switch-account-avatar{background:#27345d;color:#b6c0ff}
+html[data-theme="dark"] .switch-account-card.is-current{background:color-mix(in srgb,#7182ff 12%,var(--surface));border-color:#6675d7}
+@media(max-width:560px){.switch-accounts-page{padding:28px 16px}.switch-account-card{gap:10px;padding:11px}.switch-account-avatar{width:40px;height:40px;flex-basis:40px}.switch-account-action .btn{min-width:72px;padding:8px 10px}.switch-account-action.current{max-width:105px;line-height:1.35}.switch-accounts-footer{align-items:stretch;flex-direction:column}.switch-accounts-footer .btn{width:100%}}
