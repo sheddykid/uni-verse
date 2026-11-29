@@ -44,3 +44,10 @@ window.mountThemeMenuItem = function (drawer) {
   else drawer.append(button);
   applyTheme(currentTheme());
 };
+
+document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+  if (button.dataset.themeHandlerAttached) return;
+  button.dataset.themeHandlerAttached = "true";
+  button.addEventListener("click", () => applyTheme(currentTheme() === "dark" ? "light" : "dark"));
+});
+applyTheme(currentTheme());
