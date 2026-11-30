@@ -91,7 +91,9 @@ $("#quiz-mode").addEventListener("change", () => {
         $("#mcq-panel").hidden = quizMode !== "mcq"; $("#theory-panel").hidden = quizMode !== "theory";
         $("#mcq-results").hidden = true;
         if (quizMode === "mcq") renderMcq(); else renderTheory();
-        sessionStorage.setItem("universeActiveQuiz", JSON.stringify({result, quizMode, resourceIds:activeResourceIds}));
+        const savedQuiz = { result, quizMode, resourceIds:activeResourceIds, answers: {}, assessments: {} };
+        localStorage.setItem("universeActiveQuiz", JSON.stringify(savedQuiz));
+        sessionStorage.setItem("universeActiveQuiz", JSON.stringify(savedQuiz));
         setStatus("Quiz generated. Opening your practice page…",true);
         location.href = "./quiz-session.html";
       } catch(error) { setStatus(error.message || "Could not generate the quiz."); }
