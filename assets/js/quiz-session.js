@@ -6,7 +6,7 @@ const session = await requireProfile();
 if (session) {
   const { profile, user } = session;
   $("#user-label").textContent = profile.full_name || user.email;
-  const stored = sessionStorage.getItem("universeActiveQuiz");
+  const stored = localStorage.getItem("universeActiveQuiz") || sessionStorage.getItem("universeActiveQuiz");
   if (!stored) {
     $("#session-status").textContent = "No active quiz was found. Generate a quiz first.";
   } else {
@@ -16,6 +16,13 @@ if (session) {
       $("#session-status").textContent = "This practice session is invalid. Generate a new quiz.";
     } else {
       const { result, quizMode, resourceIds } = active;
+      const savedAnswers = active.answers || {};
+      const savedAssessments = active.assessments || {};
+      const persistQuiz = () => {
+        const updated = { ...active, answers: savedAnswers, assessments: savedAssessments };
+        localStorage.setItem("universeActiveQuiz", JSON.stringify(updated));
+        sessionStorage.setItem("universeActiveQuiz", JSON.stringify(updated));
+      };
       const questions = result.questions;
       const course = result.course;
       const quizSessionId = result.quizSessionId || null;
@@ -107,9 +114,12 @@ if (session) {
           const question = document.createElement("h3"); question.textContent = item.question;
           const label = document.createElement("label"); label.textContent = "Your answer";
           const area = document.createElement("textarea"); area.rows = 6; area.maxLength = 6000; area.placeholder = "Write your answer here…";
+          area.value = typeof savedAnswers[index] === "string" ? savedAnswers[index] : "";
+          area.addEventListener("input", () => { savedAnswers[index] = area.value; persistQuiz(); });
           const feedback = document.createElement("div"); feedback.className = "theory-feedback"; feedback.hidden = true;
           label.append(area); card.append(number, question, label, feedback); root.append(card);
           theoryInputs.push({ item, area, feedback });
+          if (savedAssessments[index]) renderTheoryFeedback(feedback, savedAssessments[index]);
         });
         $("#submit-theory").disabled = false;
         $("#submit-theory").textContent = "Submit all answers for feedback";
@@ -133,6 +143,8 @@ if (session) {
               mode: "grade", courseId: course.id, resourceIds,
               question: item.question, markingGuide: item.markingGuide, answer: area.value
             });
+            savedAssessments[index] = graded.assessment;
+            persistQuiz();
             renderTheoryFeedback(feedback, graded.assessment);
           } catch (error) {
             feedback.replaceChildren();
