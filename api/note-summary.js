@@ -726,7 +726,7 @@ async function callSambaNova(prompt, log) {
 async function callSambaNovaInParts(prompt, log) {
   const marker = "COMPLETE COURSE NOTES (";
   const markerIndex = prompt.indexOf(marker);
-  const textStart = markerIndex < 0 ? -1 : prompt.indexOf("\\n", markerIndex);
+  const textStart = markerIndex < 0 ? -1 : prompt.indexOf("\n", markerIndex);
   if (textStart < 0) return { result: await callSambaNova(prompt, log), chunkCount: 1 };
   const instructions = prompt.slice(0, markerIndex);
   const noteText = prompt.slice(textStart + 1).trim();
@@ -737,8 +737,8 @@ async function callSambaNovaInParts(prompt, log) {
   for (let start = 0; start < noteText.length;) {
     let end = Math.min(start + targetSize, noteText.length);
     if (end < noteText.length) {
-      let splitAt = noteText.lastIndexOf("\\n\\n", end);
-      if (splitAt <= start + targetSize * 0.65) splitAt = noteText.lastIndexOf("\\n", end);
+      let splitAt = noteText.lastIndexOf("\n\n", end);
+      if (splitAt <= start + targetSize * 0.65) splitAt = noteText.lastIndexOf("\n", end);
       if (splitAt > start + targetSize * 0.65) end = splitAt;
     }
     parts.push(noteText.slice(start, end).trim());
@@ -746,9 +746,9 @@ async function callSambaNovaInParts(prompt, log) {
   }
   log("sambanova_fallback_split", { partCharacters: parts.map(part => part.length), model: process.env.SAMBANOVA_MODEL || "gpt-oss-120b" });
   const results = await Promise.all(parts.map((part, index) => callSambaNova(
-    instructions + "\\nSummarize only PART " + (index + 1) + " OF " + parts.length +
-    " of the same course note. Preserve important details. Return the same JSON structure.\\n\\nCOURSE NOTE PART " +
-    (index + 1) + ":\\n" + part,
+    instructions + "\nSummarize only PART " + (index + 1) + " OF " + parts.length +
+    " of the same course note. Preserve important details. Return the same JSON structure.\n\nCOURSE NOTE PART " +
+    (index + 1) + ":\n" + part,
     log
   )));
   const arrays = key => results.flatMap(result => Array.isArray(result?.[key]) ? result[key] : []);
@@ -756,7 +756,7 @@ async function callSambaNovaInParts(prompt, log) {
   return {
     result: {
       title: results.map(result => result?.title).find(value => typeof value === "string" && value.trim()) || "Study summary",
-      overview: overviews.join("\\n\\n"),
+      overview: overviews.join("\n\n"),
       keyPoints: arrays("keyPoints"),
       sections: arrays("sections"),
       keyTerms: arrays("keyTerms"),
