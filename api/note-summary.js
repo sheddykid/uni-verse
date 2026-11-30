@@ -669,10 +669,10 @@ async function callMistralInParts(prompt, log) {
 }
 
 
-async function callSambaNova(prompt, log) {
+async function callSambaNova(prompt, log, modelOverride) {
   const key = process.env.SAMBANOVA_API_KEY;
   if (!key) { const error = new Error("SambaNova is not configured."); error.statusCode = 503; throw error; }
-  const model = process.env.SAMBANOVA_MODEL || "gpt-oss-120b";
+  const model = modelOverride || process.env.SAMBANOVA_MODEL || "gpt-oss-120b";
   let response;
   try {
     response = await fetch("https://api.sambanova.ai/v1/chat/completions", {
@@ -726,44 +726,78 @@ async function callSambaNova(prompt, log) {
 async function callSambaNovaInParts(prompt, log) {
   const marker = "COMPLETE COURSE NOTES (";
   const markerIndex = prompt.indexOf(marker);
-  const textStart = markerIndex < 0 ? -1 : prompt.indexOf("\n", markerIndex);
-  if (textStart < 0) return { result: await callSambaNova(prompt, log), chunkCount: 1 };
+  const textStart = markerIndex < 0 ? -1 : prompt.indexOf("\\n", markerIndex);
+  if (textStart < 0) {
+    const model = process.env.SAMBANOVA_MODEL || "gpt-oss-120b";
+    return { result: await callSambaNova(prompt, log, model), model, chunkCount: 1 };
+  }
   const instructions = prompt.slice(0, markerIndex);
   const noteText = prompt.slice(textStart + 1).trim();
-  if (noteText.length < 24000) return { result: await callSambaNova(prompt, log), chunkCount: 1 };
+  const configuredModel = process.env.SAMBANOVA_MODEL || "gpt-oss-120b";
+  const models = [...new Set([configuredModel, "gemma-4-31B-it", "gpt-oss-120b"])];
+  if (noteText.length < 24000) {
+    let lastError;
+    for (const model of models) {
+      try {
+        return { result: await callSambaNova(prompt, log, model), model, chunkCount: 1 };
+      } catch (error) {
+        lastError = error;
+        log("sambanova_model_attempt_failed", { model, status: error.statusCode || 502, message: error.message });
+      }
+    }
+    throw lastError || new Error("No SambaNova model was available.");
+  }
 
   const parts = [];
   const targetSize = 18000;
   for (let start = 0; start < noteText.length;) {
     let end = Math.min(start + targetSize, noteText.length);
     if (end < noteText.length) {
-      let splitAt = noteText.lastIndexOf("\n\n", end);
-      if (splitAt <= start + targetSize * 0.65) splitAt = noteText.lastIndexOf("\n", end);
+      let splitAt = noteText.lastIndexOf("\\n\\n", end);
+      if (splitAt <= start + targetSize * 0.65) splitAt = noteText.lastIndexOf("\\n", end);
       if (splitAt > start + targetSize * 0.65) end = splitAt;
     }
     parts.push(noteText.slice(start, end).trim());
     start = end;
   }
-  log("sambanova_fallback_split", { partCharacters: parts.map(part => part.length), model: process.env.SAMBANOVA_MODEL || "gpt-oss-120b" });
-  const results = await Promise.all(parts.map((part, index) => callSambaNova(
-    instructions + "\nSummarize only PART " + (index + 1) + " OF " + parts.length +
-    " of the same course note. Preserve important details. Return the same JSON structure.\n\nCOURSE NOTE PART " +
-    (index + 1) + ":\n" + part,
-    log
-  )));
+  log("sambanova_fallback_split", { partCharacters: parts.map(part => part.length), models });
+
+  // Process parts sequentially to avoid bursting the provider with simultaneous requests.
+  const results = [];
+  const modelsUsed = [];
+  for (let index = 0; index < parts.length; index++) {
+    const partPrompt = instructions + "\\nSummarize only PART " + (index + 1) + " OF " + parts.length +
+      " of the same course note. Preserve important details. Return the same JSON structure.\\n\\nCOURSE NOTE PART " +
+      (index + 1) + ":\\n" + parts[index];
+    let partResult = null;
+    let lastError = null;
+    for (const model of models) {
+      try {
+        partResult = await callSambaNova(partPrompt, log, model);
+        modelsUsed.push(model);
+        break;
+      } catch (error) {
+        lastError = error;
+        log("sambanova_model_attempt_failed", { part: index + 1, model, status: error.statusCode || 502, message: error.message });
+      }
+    }
+    if (!partResult) throw lastError || new Error("No SambaNova model completed part " + (index + 1) + ".");
+    results.push(partResult);
+  }
+
   const arrays = key => results.flatMap(result => Array.isArray(result?.[key]) ? result[key] : []);
   const overviews = results.map(result => result?.overview).filter(value => typeof value === "string" && value.trim());
   return {
     result: {
       title: results.map(result => result?.title).find(value => typeof value === "string" && value.trim()) || "Study summary",
-      overview: overviews.join("\n\n"),
+      overview: overviews.join("\\n\\n"),
       keyPoints: arrays("keyPoints"),
       sections: arrays("sections"),
       keyTerms: arrays("keyTerms"),
       formulas: arrays("formulas"),
       revisionChecklist: arrays("revisionChecklist")
     },
-    model: process.env.SAMBANOVA_MODEL || "gpt-oss-120b",
+    model: [...new Set(modelsUsed)].join(", "),
     chunkCount: parts.length
   };
 }
