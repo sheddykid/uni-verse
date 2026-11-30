@@ -74,9 +74,6 @@ if (location.hostname.endsWith("github.io")) {
   courseSelect.addEventListener("change", loadNotes);
   generateButton.addEventListener("click", generateSummary);
 
-    courseSelect.addEventListener("change", loadNotes);
-    generateButton.addEventListener("click", generateSummary);
-
     async function loadNotes() {
       notesList.replaceChildren();
       $("#note-count").textContent = "Loading…";
@@ -276,5 +273,4 @@ if (location.hostname.endsWith("github.io")) {
       if (Number(bytes) === 0) return "0 KB";
       return bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
-  }
 }
