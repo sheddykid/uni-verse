@@ -342,9 +342,35 @@ async function callGroq(prompt, schema, log) {
 
   const result = await response.json().catch(() => ({}));
   const durationMs = Date.now() - started;
+  if (!response.ok && response.status === 400) {
+    const providerMessage = String(result?.error?.message || "").slice(0, 220);
+    if (/json|schema|generation/i.test(providerMessage)) {
+      log("groq_schema_retry", { durationMs, providerMessage });
+      try {
+        response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          signal: AbortSignal.timeout(18000),
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+          body: JSON.stringify({
+            model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+            messages: [
+              { role: "system", content: "You are an academic assessment generator. Return one complete JSON object with every requested field. Never omit modelAnswer, even when it is concise." },
+              { role: "user", content: prompt + "\\n\\nIMPORTANT: Include every required property. For theory grading, modelAnswer is mandatory and must contain a complete suggested answer." }
+            ],
+            reasoning_effort: "low",
+            max_completion_tokens: 8192,
+            response_format: { type: "json_object" }
+          })
+        });
+        result = await response.json().catch(() => ({}));
+      } catch (retryError) {
+        log("groq_schema_retry_failed", { error: retryError?.message || String(retryError) });
+      }
+    }
+  }
   if (!response.ok) {
     const providerMessage = String(result?.error?.message || "No provider detail returned.").slice(0, 220);
-    log("groq_http_error", { status: response.status, durationMs, providerMessage });
+    log("groq_http_error", { status: response.status, durationMs: Date.now() - started, providerMessage });
     const failure = new Error(response.status === 429
       ? "The backup AI provider has reached its free-tier rate limit. Please try again later."
       : response.status === 401 || response.status === 403
@@ -456,7 +482,7 @@ async function callOpenRouter(prompt, schema, log) {
   }
 }
 
-async function callAI(prompt, schema, log, validateOutput) {
+async function callAI(prompt, schema, log, validateOutput, operation = "quiz generation") {
   const failures = [];
   const runProvider = async (name, fn) => {
     try {
@@ -519,9 +545,9 @@ async function callAI(prompt, schema, log, validateOutput) {
     log("openrouter_fallback_skipped", { reason: "OPENROUTER_API_KEY is not configured" });
   }
 
-  const failure = new Error(
-    "Gemini, Groq and OpenRouter could not produce a complete valid quiz. Please try again or reduce the number of questions."
-  );
+  const failure = new Error(operation === "theory grading"
+    ? "We couldn't assess this answer right now because the AI grading services are temporarily unavailable. Your answer is still here; please try again shortly."
+    : "The AI services couldn't generate a valid quiz right now. Please try again or reduce the number of questions.");
   failure.statusCode = 502;
   throw failure;
 }
@@ -555,7 +581,7 @@ export default async function handler(req,res) {
       const raw = await callAI(prompt,gradeSchema,log, value => {
         const checked = z.object({score:z.number().int().min(0).max(10),feedback:z.string().min(1),strengths:z.array(z.string()),improvements:z.array(z.string()),modelAnswer:z.string().min(1)}).safeParse(value);
         if (!checked.success) { const error = new Error("The provider returned an invalid theory assessment."); error.statusCode = 422; throw error; }
-      });
+      }, "theory grading");
       const result = z.object({score:z.number().int().min(0).max(10),feedback:z.string().min(1),strengths:z.array(z.string()),improvements:z.array(z.string()),modelAnswer:z.string().min(1)}).safeParse(raw);
       if (!result.success) throw new Error("The AI returned an invalid theory assessment.");
       await adminRequest("quiz_attempts",{
