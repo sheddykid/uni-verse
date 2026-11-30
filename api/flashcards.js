@@ -498,7 +498,6 @@ ${excerpts.join("\n\n---\n\n")}`;
     return respond(res, 200, {
       course: { id: course.id, code: course.code, title: course.title },
       sources: resources.map(item => item.title),
-      reusedCount: count - missing,
       flashcards
     });
   } catch (error) {
