@@ -71,7 +71,7 @@ if (session) {
       if (!deck.length) throw new Error("No flashcards were generated from these notes.");
       sessionStorage.setItem("universeActiveFlashcards", JSON.stringify({ result }));
       setFlashcardProgress("Flashcards generated. Opening your study page…", false, 100);
-      setStatus(`Prepared ${deck.length} flashcards${result.reusedCount ? ` (${result.reusedCount} reused from the saved note bank)` : ""}. Opening your study page…`, true);
+      setStatus(`Prepared ${deck.length} flashcards. Opening your study page…`, true);
       location.href = "./flashcard-session.html";
     } catch (error) { setStatus(error.message || "Flashcard generation failed."); }
     finally {
