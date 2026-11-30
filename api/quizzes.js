@@ -340,7 +340,7 @@ async function callGroq(prompt, schema, log) {
     throw failure;
   }
 
-  const result = await response.json().catch(() => ({}));
+  let result = await response.json().catch(() => ({}));
   const durationMs = Date.now() - started;
   if (!response.ok && response.status === 400) {
     const providerMessage = String(result?.error?.message || "").slice(0, 220);
