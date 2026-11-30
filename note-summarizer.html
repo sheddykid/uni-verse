@@ -1,33 +1,22 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261124"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>UNI-VERSE | AI Note Summarizer</title><script src="./assets/js/theme-init.js"></script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=header-dark-progress-20261128"><script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261124"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>UNI-VERSE | AI Note Summarizer</title><script src="./assets/js/theme-init.js"></script><link rel="stylesheet" href="./assets/css/styles.css?v=header-dark-progress-20261128"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="./student.html"><span class="brand-mark small">U</span> UNI-VERSE</a><div><span id="user-label" class="muted"></span></div></header>
 <main class="dashboard summary-dashboard">
 <a class="back-link" href="./student.html">← Back to learning hub</a>
-<p class="eyebrow">AI STUDY TOOLS</p><h1>AI note summarizer</h1><p class="muted summary-intro">Turn your uploaded course notes into a structured study summary. The AI uses only the notes you select; past questions are not included.</p>
-<section id="github-pages-notice" class="flashcard-panel" hidden><h2>AI summaries run on Vercel</h2><p class="muted">The GitHub Pages mirror cannot run the secure AI backend. Open the Vercel deployment and sign in there to summarize notes.</p><a class="btn primary" href="https://uni-verse-sheddykid.vercel.app/index.html">Open UNI-VERSE on Vercel</a></section>
+<p class="eyebrow">AI STUDY TOOLS</p><h1>AI note summarizer</h1><p class="muted summary-intro">Turn one uploaded course note into a structured study summary. The AI uses only the note you select; past questions are not included.</p>
+<section id="github-pages-notice" class="flashcard-panel" hidden><h2>AI summaries run on Vercel</h2><p class="muted">The GitHub Pages mirror cannot run the secure AI backend. Open the Vercel deployment and sign in there to summarize notes.</p><a class="btn primary" href="https://uni-verse.site/index.html">Open UNI-VERSE on Vercel</a></section>
 <section class="flashcard-panel summary-builder">
-<h2>Build a study summary</h2><div class="summary-guidance"><p>Before you begin</p><ul><li>Choose a course, then select one note file.</li><li>Each note can be summarized once per student.</li><li>Supported files: PDF, DOCX and PPTX with selectable text. Scanned or image-only PDFs are not supported.</li><li>You can generate up to five summaries daily. A 30-second cooldown applies between requests.</li></ul></div>
+<div class="resource-results-head"><h2>Build a study summary</h2><a class="btn secondary" href="./summary-history.html">Summary history</a></div>
+<div class="summary-guidance"><p>Before you begin</p><ul><li>Choose a course, then select one note file.</li><li>Each note can be summarized once per student.</li><li>Supported files: PDF, DOCX and PPTX with selectable text. Scanned or image-only PDFs are not supported.</li><li>You can generate up to five summaries daily. A 30-second cooldown applies between requests.</li></ul></div>
 <label for="course-select">Course</label><select id="course-select"><option value="">Loading your courses…</option></select>
 <div class="note-picker-head"><strong>Available course notes</strong><span id="note-count" class="muted">Select a course first</span></div>
 <div id="notes-list" class="notes-picker"><p class="muted">Choose a course to see its notes.</p></div>
-
-<div class="summary-maintenance-notice" role="status" aria-live="polite">
-  <strong>AI note summarizer temporarily unavailable</strong>
-  <p>Summary generation is paused while we investigate AI provider reliability and request timeouts. The Generate Summary feature will return after the issue is fixed. You can still access summaries you have already saved from Summary history.</p>
-</div>
+<div class="summary-actions"><button id="generate-summary" class="btn primary" type="button" disabled>Generate summary</button><p id="status" class="message" role="status" aria-live="polite"></p></div>
 </section>
-
 </main>
-
-<script src="https://cdn.jsdelivr.net/npm/jspdf@3.0.1/dist/jspdf.umd.min.js"></script>
-<script type="module" src="./assets/js/student-navigation.js"></script>
-<script type="module" src="./assets/js/note-summarizer.js"></script>
-<script type="module" src="./assets/js/theme.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@3.0.1/dist/jspdf.umd.min.js"></script><script type="module" src="./assets/js/student-navigation.js"></script><script type="module" src="./assets/js/note-summarizer.js?v=20261130-summary-restored"></script><script type="module" src="./assets/js/theme.js"></script>
+</body></html>
