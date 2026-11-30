@@ -26,6 +26,7 @@ if (session) {
       const questions = result.questions;
       const course = result.course;
       const quizSessionId = result.quizSessionId || null;
+      let theoryInputs = [];
       $("#quiz-title").textContent = `${course.code} — ${course.title}`;
       $("#quiz-sources").textContent = `Generated from: ${(result.sources || []).join(", ")}`;
       $("#mcq-panel").hidden = quizMode !== "mcq";
@@ -118,7 +119,6 @@ if (session) {
         }
       });
 
-      let theoryInputs = [];
       function renderTheory() {
         const panel = document.getElementById("theory-panel");
         const root = document.getElementById("theory-questions");
