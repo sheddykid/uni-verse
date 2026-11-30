@@ -27,7 +27,7 @@ if (location.hostname.endsWith("github.io")) {
       user = session.user;
       $("#user-label").textContent = profile.full_name || user.email;
 
-      if (!profile.department_id && profile.role !== "admin") {
+      if (!profile.department_id) {
         courseSelect.replaceChildren(new Option("Department not assigned", ""));
         notesList.textContent = "Your account does not have a department assigned. Contact an administrator.";
         $("#note-count").textContent = "Unavailable";
@@ -37,9 +37,7 @@ if (location.hostname.endsWith("github.io")) {
         let courseQuery = supabase.from("courses")
           .select("id,code,title,course_departments!inner(department_id)")
           .eq("is_active", true);
-        if (profile.role !== "admin") {
-          courseQuery = courseQuery.eq("course_departments.department_id", profile.department_id);
-        }
+        courseQuery = courseQuery.eq("course_departments.department_id", profile.department_id);
         const { data: courseData, error: courseError } = await courseQuery.order("code");
 
         if (courseError) {
