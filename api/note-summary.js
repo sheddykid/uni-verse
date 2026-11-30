@@ -609,7 +609,7 @@ async function callMistral(prompt, log, modelOverride) {
   const choice = result?.choices?.[0];
   let output = choice?.message?.content;
   if (Array.isArray(output)) {
-    output = output.map(part => typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : "")).filter(Boolean).join("\\n");
+    output = output.map(part => typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : "")).filter(Boolean).join("\n");
   }
   if (typeof output !== "string" || !output.trim()) {
     log("mistral_empty_response", { model, finishReason: choice?.finish_reason || null, responseKeys: Object.keys(result || {}) });
@@ -628,7 +628,7 @@ async function callMistral(prompt, log, modelOverride) {
 async function callMistralInParts(prompt, log) {
   const marker = "COMPLETE COURSE NOTES (";
   const markerIndex = prompt.indexOf(marker);
-  const textStart = markerIndex < 0 ? -1 : prompt.indexOf("\\n", markerIndex);
+  const textStart = markerIndex < 0 ? -1 : prompt.indexOf("\n", markerIndex);
   if (textStart < 0) return { result: await callMistral(prompt, log), chunkCount: 1 };
   const instructions = prompt.slice(0, markerIndex);
   const noteText = prompt.slice(textStart + 1).trim();
@@ -638,8 +638,8 @@ async function callMistralInParts(prompt, log) {
   for (let start = 0; start < noteText.length;) {
     let end = Math.min(start + targetSize, noteText.length);
     if (end < noteText.length) {
-      let splitAt = noteText.lastIndexOf("\\n\\n", end);
-      if (splitAt <= start + targetSize * 0.65) splitAt = noteText.lastIndexOf("\\n", end);
+      let splitAt = noteText.lastIndexOf("\n\n", end);
+      if (splitAt <= start + targetSize * 0.65) splitAt = noteText.lastIndexOf("\n", end);
       if (splitAt > start + targetSize * 0.65) end = splitAt;
     }
     parts.push(noteText.slice(start, end).trim());
@@ -647,9 +647,9 @@ async function callMistralInParts(prompt, log) {
   }
   log("mistral_fallback_split", { partCharacters: parts.map(part => part.length) });
   const results = await Promise.all(parts.map((part, index) => callMistral(
-    instructions + "\\nSummarize only PART " + (index + 1) + " OF " + parts.length +
-    " of the same course note. Preserve important details. Return the same JSON structure.\\n\\nCOURSE NOTE PART " +
-    (index + 1) + ":\\n" + part,
+    instructions + "\nSummarize only PART " + (index + 1) + " OF " + parts.length +
+    " of the same course note. Preserve important details. Return the same JSON structure.\n\nCOURSE NOTE PART " +
+    (index + 1) + ":\n" + part,
     log
   )));
   const arrays = key => results.flatMap(result => Array.isArray(result?.[key]) ? result[key] : []);
@@ -657,12 +657,12 @@ async function callMistralInParts(prompt, log) {
   return {
     result: {
       title: results.map(result => result?.title).find(value => typeof value === "string" && value.trim()) || "Study summary",
-      overview: overviews.join("\\n\\n"),
+      overview: overviews.join("\n\n"),
       keyPoints: arrays("keyPoints"),
       sections: arrays("sections"),
       keyTerms: arrays("keyTerms"),
       formulas: arrays("formulas"),
-      revisionChecklist: arrays("revisionChecklist)
+      revisionChecklist: arrays("revisionChecklist")
     },
     chunkCount: parts.length
   };
