@@ -1120,3 +1120,8 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
 .settings-section.settings-security{padding:clamp(18px,3vw,26px);overflow:hidden}
 .settings-security-details>summary{padding:12px 0}
 .settings-security-content{padding:0 0 8px}
+
+/* Keep quiz panel visibility deterministic and ensure generated theory cards render. */
+#mcq-panel[hidden], #theory-panel[hidden], #mcq-results[hidden], .theory-feedback[hidden] { display:none !important; }
+#theory-questions { display:grid; gap:16px; min-width:0; }
+#theory-questions > .theory-card { display:block; visibility:visible; min-width:0; }
