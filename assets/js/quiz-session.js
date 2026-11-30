@@ -25,7 +25,10 @@ if (session) {
       $("#theory-panel").hidden = quizMode !== "theory";
       $("#session-status").textContent = `Prepared ${questions.length} ${quizMode === "mcq" ? "multiple-choice" : "theory"} questions${quizMode === "mcq" && result.reusedCount ? ` (${result.reusedCount} reused from the course question bank)` : ""}.`;
       if (quizMode === "mcq") renderMcq();
-      else renderTheory();
+      else {
+        renderTheory();
+        $("#submit-theory").addEventListener("click", submitTheory);
+      }
 
       async function apiRequest(payload) {
         const { data: { session: authSession } } = await supabase.auth.getSession();
@@ -94,29 +97,55 @@ if (session) {
         }
       });
 
+      let theoryInputs = [];
       function renderTheory() {
         const root = $("#theory-questions"); root.replaceChildren();
+        theoryInputs = [];
         questions.forEach((item, index) => {
           const card = document.createElement("article"); card.className = "theory-card";
-          const number = document.createElement("p"); number.className = "quiz-question-number"; number.textContent = `THEORY QUESTION ${index + 1}`;
+          const number = document.createElement("p"); number.className = "quiz-question-number"; number.textContent = `THEORY QUESTION ${index + 1} OF ${questions.length}`;
           const question = document.createElement("h3"); question.textContent = item.question;
           const label = document.createElement("label"); label.textContent = "Your answer";
           const area = document.createElement("textarea"); area.rows = 6; area.maxLength = 6000; area.placeholder = "Write your answer here…";
-          const grade = document.createElement("button"); grade.type = "button"; grade.className = "btn primary"; grade.textContent = "Submit for feedback";
           const feedback = document.createElement("div"); feedback.className = "theory-feedback"; feedback.hidden = true;
-          grade.addEventListener("click", () => gradeTheory(item, area, grade, feedback));
-          label.append(area); card.append(number, question, label, grade, feedback); root.append(card);
+          label.append(area); card.append(number, question, label, feedback); root.append(card);
+          theoryInputs.push({ item, area, feedback });
         });
+        $("#submit-theory").disabled = false;
+        $("#submit-theory").textContent = "Submit all answers for feedback";
       }
 
-      async function gradeTheory(item, area, button, feedback) {
-        if (area.value.trim().length < 5) { setStatus("Write a little more before submitting your answer."); area.focus(); return; }
-        button.disabled = true; button.textContent = "Assessing…"; feedback.hidden = true;
-        try {
-          const graded = await apiRequest({ mode: "grade", courseId: course.id, resourceIds, question: item.question, markingGuide: item.markingGuide, answer: area.value });
-          renderTheoryFeedback(feedback, graded.assessment);
-        } catch (error) { feedback.textContent = error.message || "Could not assess this answer."; feedback.hidden = false; }
-        finally { button.disabled = false; button.textContent = "Assess again"; }
+      async function submitTheory() {
+        const unanswered = theoryInputs.findIndex(entry => entry.area.value.trim().length < 5);
+        if (unanswered !== -1) {
+          setStatus(`Please complete theory question ${unanswered + 1} before submitting.`);
+          theoryInputs[unanswered].area.focus();
+          return;
+        }
+        const button = $("#submit-theory");
+        button.disabled = true;
+        for (let index = 0; index < theoryInputs.length; index++) {
+          const { item, area, feedback } = theoryInputs[index];
+          button.textContent = `Assessing answer ${index + 1} of ${theoryInputs.length}…`;
+          feedback.hidden = true;
+          try {
+            const graded = await apiRequest({
+              mode: "grade", courseId: course.id, resourceIds,
+              question: item.question, markingGuide: item.markingGuide, answer: area.value
+            });
+            renderTheoryFeedback(feedback, graded.assessment);
+          } catch (error) {
+            feedback.replaceChildren();
+            const message = document.createElement("p");
+            message.textContent = error.message || "Could not assess this answer. You can retry the submission.";
+            feedback.append(message);
+            feedback.hidden = false;
+          }
+        }
+        button.disabled = false;
+        button.textContent = "Assess answers again";
+        setStatus("Assessment finished. Review the feedback beneath each question.");
+        $("#theory-questions").scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
       function renderTheoryFeedback(root, data) {
