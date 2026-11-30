@@ -7,27 +7,72 @@ if (location.hostname.endsWith("github.io")) {
   $("#github-pages-notice").hidden = false;
   $(".summary-builder").hidden = true;
 } else {
-  const session = await requireProfile();
-  if (session) {
-    const { profile, user } = session;
-    $("#user-label").textContent = profile.full_name || user.email;
-    const courseSelect = $("#course-select");
-    const notesList = $("#notes-list");
-    const generateButton = $("#generate-summary");
-    let availableNotes = [];
+  const courseSelect = $("#course-select");
+  const notesList = $("#notes-list");
+  const generateButton = $("#generate-summary");
+  let availableNotes = [];
+  let courses = [];
+  let user = null;
 
-    const courseQuery = supabase.from("courses")
-      .select("id,code,title,course_departments!inner(department_id)")
-      .eq("is_active", true);
-    if (!profile.department_id) {
-      setStatus("Your account has no department assigned. Contact an administrator.");
-      return;
+  courseSelect.replaceChildren(new Option("Checking your account…", ""));
+  setStatus("Checking your sign-in and department access…");
+
+  try {
+    const session = await requireProfile();
+    if (!session) {
+      courseSelect.replaceChildren(new Option("Sign in to view courses", ""));
+      setStatus("Your session could not be verified. Sign in again.");
+    } else {
+      const { profile } = session;
+      user = session.user;
+      $("#user-label").textContent = profile.full_name || user.email;
+
+      if (!profile.department_id && profile.role !== "admin") {
+        courseSelect.replaceChildren(new Option("Department not assigned", ""));
+        notesList.textContent = "Your account does not have a department assigned. Contact an administrator.";
+        $("#note-count").textContent = "Unavailable";
+        setStatus("Your account has no department assigned. Courses cannot be displayed until this is corrected.");
+      } else {
+        courseSelect.replaceChildren(new Option("Loading courses…", ""));
+        let courseQuery = supabase.from("courses")
+          .select("id,code,title,course_departments!inner(department_id)")
+          .eq("is_active", true);
+        if (profile.role !== "admin") {
+          courseQuery = courseQuery.eq("course_departments.department_id", profile.department_id);
+        }
+        const { data: courseData, error: courseError } = await courseQuery.order("code");
+
+        if (courseError) {
+          courseSelect.replaceChildren(new Option("Could not load courses", ""));
+          notesList.textContent = "The course list could not be retrieved. Check your connection and try again.";
+          $("#note-count").textContent = "Unavailable";
+          setStatus("Course query failed: " + courseError.message);
+        } else {
+          courses = courseData || [];
+          courseSelect.replaceChildren(new Option(courses.length ? "Select a course" : "No courses available", ""));
+          courses.forEach(course => courseSelect.add(new Option(`${course.code} — ${course.title}`, course.id)));
+          if (!courses.length) {
+            notesList.textContent = "No active courses are assigned to your department yet.";
+            $("#note-count").textContent = "0 courses";
+            setStatus("No active courses were returned for your account.");
+          } else {
+            notesList.textContent = "Choose a course to see its notes.";
+            $("#note-count").textContent = "Select a course first";
+            setStatus("");
+          }
+        }
+      }
     }
-    courseQuery.eq("course_departments.department_id", profile.department_id);
-    const { data: courses, error } = await courseQuery.order("code");
-    courseSelect.replaceChildren(new Option(error ? "Could not load courses" : "Select a course", ""));
-    if (!error) (courses || []).forEach(course => courseSelect.add(new Option(`${course.code} — ${course.title}`, course.id)));
-    if (error) setStatus("Could not load courses. Refresh the page and try again.");
+  } catch (error) {
+    courseSelect.replaceChildren(new Option("Course list unavailable", ""));
+    notesList.textContent = "The page could not finish loading your courses.";
+    $("#note-count").textContent = "Unavailable";
+    setStatus("Could not initialize the summarizer: " + (error?.message || "Unknown error"));
+    console.error("Note summarizer initialization failed:", error);
+  }
+
+  courseSelect.addEventListener("change", loadNotes);
+  generateButton.addEventListener("click", generateSummary);
 
     courseSelect.addEventListener("change", loadNotes);
     generateButton.addEventListener("click", generateSummary);
