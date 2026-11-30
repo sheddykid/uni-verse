@@ -10,21 +10,11 @@ if (location.hostname.endsWith("github.io")) {
   const session = await requireProfile();
   if (session) {
     const { profile, user } = session;
-    if (user.id === "1693d72a-6941-4ace-a9ef-022a073ae96f") {
-      const cleanupKey = "uni-verse-legacy-summary-cleanup-e70d83c7";
-      if (localStorage.getItem(cleanupKey) !== "done") {
-        const { error: cleanupError } = await supabase.storage.from("summary-pdfs").remove([
-          "1693d72a-6941-4ace-a9ef-022a073ae96f/df1e2eee-b4b1-4cb2-b5c5-e286122fa3bf/e70d83c7-c3d9-4ad5-aeb5-edda2c8baf43.pdf"
-        ]);
-        if (!cleanupError) localStorage.setItem(cleanupKey, "done");
-        else console.warn("[UNI-VERSE] Could not remove the old placeholder summary PDF:", cleanupError.message);
-      }
-    }
     $("#user-label").textContent = profile.full_name || user.email;
     const courseSelect = $("#course-select");
     const notesList = $("#notes-list");
+    const generateButton = $("#generate-summary");
     let availableNotes = [];
-
 
     const courseQuery = supabase.from("courses")
       .select("id,code,title,course_departments!inner(department_id)")
@@ -40,6 +30,7 @@ if (location.hostname.endsWith("github.io")) {
     if (error) setStatus("Could not load courses. Refresh the page and try again.");
 
     courseSelect.addEventListener("change", loadNotes);
+    generateButton.addEventListener("click", generateSummary);
 
     async function loadNotes() {
       notesList.replaceChildren();
@@ -59,11 +50,18 @@ if (location.hostname.endsWith("github.io")) {
         return;
       }
       const supported = (data || []).filter(note => /\.(pdf|docx|pptx)$/i.test(note.file_name || ""));
-      const { data: history } = await supabase.from("note_summary_history").select("id,resource_id,status,created_at").eq("user_id", user.id);
+      const { data: history } = await supabase.from("note_summary_history")
+        .select("id,resource_id,status,created_at").eq("user_id", user.id);
       const staleBefore = Date.now() - 10 * 60 * 1000;
-      const staleIds = (history || []).filter(item => item.status === "generating" && new Date(item.created_at).getTime() < staleBefore).map(item => item.id);
-      if (staleIds.length) await supabase.from("note_summary_history").delete().in("id", staleIds).eq("user_id", user.id);
-      const summarizedIds = new Set((history || []).filter(item => item.status === "ready" || !staleIds.includes(item.id)).map(item => item.resource_id));
+      const staleIds = (history || []).filter(item =>
+        item.status === "generating" && new Date(item.created_at).getTime() < staleBefore
+      ).map(item => item.id);
+      if (staleIds.length) {
+        await supabase.from("note_summary_history").delete().in("id", staleIds).eq("user_id", user.id);
+      }
+      const summarizedIds = new Set((history || [])
+        .filter(item => item.status === "ready" || !staleIds.includes(item.id))
+        .map(item => item.resource_id));
       availableNotes = supported;
       $("#note-count").textContent = `${supported.length} available`;
       if (!supported.length) {
@@ -82,7 +80,7 @@ if (location.hostname.endsWith("github.io")) {
         const title = document.createElement("strong");
         const meta = document.createElement("small");
         title.textContent = note.title;
-        meta.textContent = `${note.file_name.split(".").pop().toUpperCase()} · ${formatSize(note.file_size)}${summarizedIds.has(note.id) ? " · Already summarized · See Summary history" : ""}`;
+        meta.textContent = `${(note.file_name.split(".").pop() || "").toUpperCase()} · ${formatSize(note.file_size)}${summarizedIds.has(note.id) ? " · Already summarized · See Summary history" : ""}`;
         details.append(title, meta);
         label.append(checkbox, details);
         notesList.append(label);
@@ -98,12 +96,134 @@ if (location.hostname.endsWith("github.io")) {
       } else {
         setStatus("");
       }
-      const count = notesList.querySelectorAll('input[type="checkbox"]:checked').length;
+      generateButton.disabled = notesList.querySelectorAll('input[type="checkbox"]:checked').length !== 1;
+    }
+
+    async function generateSummary() {
+      const selectedId = notesList.querySelector('input[type="checkbox"]:checked')?.value;
+      const note = availableNotes.find(item => item.id === selectedId);
+      const course = (courses || []).find(item => item.id === courseSelect.value);
+      if (!note || !course) return setStatus("Choose one course note first.");
+      if (!window.jspdf?.jsPDF) return setStatus("The PDF generator did not load. Refresh the page and try again.");
+
+      generateButton.disabled = true;
+      generateButton.textContent = "Generating…";
+      setStatus("Preparing your note. This can take up to a minute.");
+
+      let historyId = null;
+      let pdfPath = null;
+      try {
+        const { data: reservation, error: reserveError } = await supabase.from("note_summary_history")
+          .insert({
+            user_id: user.id,
+            resource_id: note.id,
+            course_id: course.id,
+            course_code: course.code,
+            course_title: course.title,
+            source_title: note.title,
+            status: "generating"
+          })
+          .select("id").single();
+        if (reserveError || !reservation) {
+          if (reserveError?.code === "23505") throw new Error("This note already has a saved summary. Open Summary history to view it.");
+          throw new Error(reserveError?.message || "Could not reserve this note for summarization.");
+        }
+        historyId = reservation.id;
+
+        const { data: authData, error: authError } = await supabase.auth.getSession();
+        const accessToken = authData?.session?.access_token;
+        if (authError || !accessToken) throw new Error("Your sign-in session expired. Sign in again.");
+
+        const response = await fetch("/api/note-summary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+          body: JSON.stringify({ courseId: course.id, resourceIds: [note.id] })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "The summary could not be generated.");
+
+        const pdf = createSummaryPdf(payload, course, note);
+        pdfPath = `${user.id}/${historyId}.pdf`;
+        const { error: uploadError } = await supabase.storage.from("summary-pdfs").upload(pdfPath, pdf, {
+          contentType: "application/pdf", upsert: false
+        });
+        if (uploadError) throw new Error("The summary was generated, but its PDF could not be saved: " + uploadError.message);
+
+        const savedData = {
+          summary: payload.summary,
+          provider: payload.provider || "AI",
+          sources: payload.sources || [note.title],
+          noteCharacters: payload.noteCharacters || 0
+        };
+        const { error: updateError } = await supabase.from("note_summary_history")
+          .update({ status: "ready", pdf_path: pdfPath, summary_data: savedData })
+          .eq("id", historyId).eq("user_id", user.id);
+        if (updateError) throw new Error("The summary was generated, but could not be saved to your history: " + updateError.message);
+
+        setStatus("Summary saved. Opening it now…", true);
+        location.href = "./summary-session.html?id=" + encodeURIComponent(historyId);
+      } catch (error) {
+        if (pdfPath) await supabase.storage.from("summary-pdfs").remove([pdfPath]).catch(() => {});
+        if (historyId) await supabase.from("note_summary_history").delete().eq("id", historyId).eq("user_id", user.id);
+        setStatus(error.message || "The summary could not be generated. Please try again.");
+        generateButton.disabled = false;
+        generateButton.textContent = "Generate summary";
+      }
+    }
+
+    function createSummaryPdf(payload, course, note) {
+      const doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+      const margin = 48;
+      const width = doc.internal.pageSize.getWidth() - margin * 2;
+      const pageHeight = doc.internal.pageSize.getHeight();
+      let y = 58;
+      doc.setProperties({ title: (payload.summary?.title || note.title) + " — UNI-VERSE", subject: "Course note study summary" });
+
+      const write = (value, size = 10, bold = false, gap = 7) => {
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        const lines = doc.splitTextToSize(String(value ?? ""), width);
+        const lineHeight = size * 1.45;
+        if (y + lines.length * lineHeight > pageHeight - margin) { doc.addPage(); y = margin; }
+        doc.text(lines, margin, y);
+        y += lines.length * lineHeight + gap;
+      };
+      const heading = value => { y += 5; write(value, 13, true, 8); };
+      const bullet = value => write("• " + value, 10, false, 4);
+
+      write("UNI-VERSE | STUDY SUMMARY", 9, true, 12);
+      write(payload.summary?.title || note.title, 21, true, 8);
+      write(`${course.code} — ${course.title}`, 10, true, 4);
+      write(`Source note: ${note.title}`, 9, false, 14);
+      heading("Overview"); write(payload.summary?.overview || "");
+      heading("Key points"); (payload.summary?.keyPoints || []).forEach(bullet);
+      heading("Topic breakdown");
+      (payload.summary?.sections || []).forEach(section => {
+        write(section.heading, 11, true, 4);
+        write(section.summary, 10, false, 4);
+        (section.details || []).forEach(bullet);
+      });
+      if (payload.summary?.keyTerms?.length) {
+        heading("Key terms");
+        payload.summary.keyTerms.forEach(item => write(item.term + ": " + item.definition, 10, false, 5));
+      }
+      if (payload.summary?.formulas?.length) {
+        heading("Formulas and equations");
+        payload.summary.formulas.forEach(item => {
+          write(item.name + ": " + item.expression, 10, true, 3);
+          write(item.explanation, 9, false, 5);
+        });
+      }
+      heading("Revision checklist");
+      (payload.summary?.revisionChecklist || []).forEach(item => bullet("□ " + item));
+      write("Revision aid only. Refer to the original course notes for full context.", 8, false, 0);
+      return doc.output("blob");
     }
 
     function setStatus(message, success = false) {
-      $("#status").textContent = message;
-      $("#status").classList.toggle("success", success);
+      const status = $("#status");
+      status.textContent = message;
+      status.classList.toggle("success", success);
     }
 
     function formatSize(bytes) {
