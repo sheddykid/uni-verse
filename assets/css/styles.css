@@ -1125,3 +1125,16 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
 #mcq-panel[hidden], #theory-panel[hidden], #mcq-results[hidden], .theory-feedback[hidden] { display:none !important; }
 #theory-questions { display:grid; gap:16px; min-width:0; }
 #theory-questions > .theory-card { display:block; visibility:visible; min-width:0; }
+
+
+/* Quiz performance: responsive score trend line chart. */
+.analytics-trend{height:auto;min-height:220px;display:block;padding:12px 0 0;overflow:hidden;border-bottom:0}
+.analytics-trend-chart{display:block;width:100%;height:auto;min-width:0;overflow:visible}
+.analytics-chart-gridline{stroke:var(--border,#e7eaf1);stroke-width:1;stroke-dasharray:3 5}
+.analytics-chart-tick,.analytics-chart-date{fill:var(--muted,#778198);font-size:11px;font-family:inherit}
+.analytics-trend-line{fill:none;stroke:#5365e8;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.analytics-trend-point{fill:var(--surface,#fff);stroke:#5365e8;stroke-width:3;cursor:pointer}
+.analytics-trend-point:hover{r:7}
+html[data-theme="dark"] .analytics-trend-line{stroke:#91a0ff}
+html[data-theme="dark"] .analytics-trend-point{fill:var(--surface);stroke:#91a0ff}
+@media(max-width:520px){.analytics-trend{min-height:180px;padding-top:8px}.analytics-chart-tick,.analytics-chart-date{font-size:10px}}
