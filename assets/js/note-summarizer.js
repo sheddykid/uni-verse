@@ -195,16 +195,24 @@ if (location.hostname.endsWith("github.io")) {
           sources: payload.sources || [note.title],
           noteCharacters: payload.noteCharacters || 0
         };
-        const { error: updateError } = await supabase.from("note_summary_history")
+        const { data: savedRecord, error: updateError } = await supabase.from("note_summary_history")
           .update({ status: "ready", pdf_path: pdfPath, summary_data: savedData })
-          .eq("id", historyId).eq("user_id", user.id);
+          .eq("id", historyId).eq("user_id", user.id)
+          .select("id,status").maybeSingle();
         if (updateError) throw new Error("The summary was generated, but could not be saved to your history: " + updateError.message);
+        if (!savedRecord || savedRecord.id !== historyId || savedRecord.status !== "ready") {
+          throw new Error("The summary was generated, but the history record was not confirmed as saved. Please refresh Summary history before trying again.");
+        }
 
         setStatus("Summary saved. Opening it now…", true);
         location.href = "./summary-session.html?id=" + encodeURIComponent(historyId);
       } catch (error) {
         if (pdfPath) await supabase.storage.from("summary-pdfs").remove([pdfPath]).catch(() => {});
-        if (historyId) await supabase.from("note_summary_history").delete().eq("id", historyId).eq("user_id", user.id);
+        if (historyId) {
+          const { error: cleanupError } = await supabase.from("note_summary_history")
+            .delete().eq("id", historyId).eq("user_id", user.id).eq("status", "generating");
+          if (cleanupError) console.error("Could not clear incomplete summary history reservation:", cleanupError.message);
+        }
         setStatus(error.message || "The summary could not be generated. Please try again.");
         generateButton.disabled = false;
         generateButton.textContent = "Generate summary";
