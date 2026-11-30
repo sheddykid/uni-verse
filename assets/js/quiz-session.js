@@ -106,23 +106,30 @@ if (session) {
 
       let theoryInputs = [];
       function renderTheory() {
-        const root = $("#theory-questions"); root.replaceChildren();
+        const root = $("#theory-questions");
+        const panel = $("#theory-panel");
+        panel.hidden = false;
+        root.hidden = false;
+        root.style.display = "grid";
+        root.replaceChildren();
         theoryInputs = [];
         questions.forEach((item, index) => {
+          const questionText = typeof item === "string" ? item : String(item?.question || item?.prompt || item?.title || "");
           const card = document.createElement("article"); card.className = "theory-card";
           const number = document.createElement("p"); number.className = "quiz-question-number"; number.textContent = `THEORY QUESTION ${index + 1} OF ${questions.length}`;
-          const question = document.createElement("h3"); question.textContent = item.question;
+          const question = document.createElement("h3"); question.textContent = questionText || "Question text is unavailable. Please generate this quiz again.";
           const label = document.createElement("label"); label.textContent = "Your answer";
           const area = document.createElement("textarea"); area.rows = 6; area.maxLength = 6000; area.placeholder = "Write your answer here…";
           area.value = typeof savedAnswers[index] === "string" ? savedAnswers[index] : "";
           area.addEventListener("input", () => { savedAnswers[index] = area.value; persistQuiz(); });
           const feedback = document.createElement("div"); feedback.className = "theory-feedback"; feedback.hidden = true;
           label.append(area); card.append(number, question, label, feedback); root.append(card);
-          theoryInputs.push({ item, area, feedback });
+          theoryInputs.push({ item: { ...((typeof item === "object" && item) ? item : {}), question: questionText }, area, feedback });
           if (savedAssessments[index]) renderTheoryFeedback(feedback, savedAssessments[index]);
         });
         $("#submit-theory").disabled = false;
         $("#submit-theory").textContent = "Submit all answers for feedback";
+        if (!root.children.length) setStatus("No questions were returned for this practice session. Please generate another quiz.");
       }
 
       async function submitTheory() {
