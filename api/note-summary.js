@@ -426,7 +426,7 @@ async function callOpenRouter(prompt, log, modelOverride) {
     try {
       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(18000),
         headers: {
           "Content-Type": "application/json",
           Authorization: "Bearer " + key,
@@ -441,6 +441,8 @@ async function callOpenRouter(prompt, log, modelOverride) {
           ],
           max_tokens: 6000,
           temperature: 0.1,
+          provider: { require_parameters: true },
+          plugins: [{ id: "response-healing" }],
           response_format: { type: "json_object" }
         })
       });
@@ -479,6 +481,11 @@ async function callOpenRouter(prompt, log, modelOverride) {
           finishReason: choice && choice.finish_reason || null,
           completionTokens: result.usage && result.usage.completion_tokens || null,
           contentPreview: typeof output === "string" ? output.slice(0, 700) : null,
+          responseKeys: Object.keys(result || {}).slice(0, 20),
+          choiceKeys: choice && typeof choice === "object" ? Object.keys(choice).slice(0, 20) : [],
+          messageKeys: message && typeof message === "object" ? Object.keys(message).slice(0, 20) : [],
+          hasReasoning: Boolean(message && (message.reasoning || message.reasoning_details)),
+          refusal: typeof message?.refusal === "string" ? message.refusal.slice(0, 200) : null,
           parseMessage: parseError && parseError.message || "JSON parsing failed"
         });
         throw parseError;
@@ -534,17 +541,13 @@ async function callOpenRouterInParts(prompt, log, modelOverride) {
     start = end;
   }
   log("openrouter_fallback_split", { partCharacters: parts.map(part => part.length) });
-  const results = [];
-  for (let index = 0; index < parts.length; index++) {
-    const response = await callOpenRouter(
-      instructions + "\nSummarize only PART " + (index + 1) + " OF " + parts.length +
-      " of the same course note. Preserve its important details; do not assume the other parts' contents. Return the same JSON structure.\n\nCOURSE NOTE PART " +
-      (index + 1) + ":\n" + parts[index],
-      log,
-      modelOverride
-    );
-    results.push(response);
-  }
+  const results = await Promise.all(parts.map((part, index) => callOpenRouter(
+    instructions + "\nSummarize only PART " + (index + 1) + " OF " + parts.length +
+    " of the same course note. Preserve its important details; do not assume the other parts' contents. Return the same JSON structure.\n\nCOURSE NOTE PART " +
+    (index + 1) + ":\n" + part,
+    log,
+    modelOverride
+  )));
   const arrays = key => results.flatMap(item => Array.isArray(item.result && item.result[key]) ? item.result[key] : []);
   const overviews = results.map(item => item.result && item.result.overview).filter(value => typeof value === "string" && value.trim());
   return {
@@ -616,9 +619,9 @@ async function generateSummary(prompt, log) {
   if (process.env.OPENROUTER_API_KEY) {
     // Keep the summarizer on explicitly free OpenRouter endpoints. Ignore legacy
     // paid model environment overrides so this path never silently incurs charges.
-    const primaryModel = "nvidia/nemotron-3.5-lightning:free";
-    const fallbackModel = "nvidia/nemotron-3.5-super-vl:free";
-    const models = [primaryModel, fallbackModel];
+    // Let OpenRouter select an available free model that supports JSON output.
+    // Hard-coded free model endpoints can return empty content when unavailable.
+    const models = ["openrouter/free"];
     let lastError = null;
     for (const model of models) {
       try {
