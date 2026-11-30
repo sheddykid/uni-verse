@@ -33,7 +33,21 @@ if (session) {
       $("#session-status").textContent = `Prepared ${questions.length} ${quizMode === "mcq" ? "multiple-choice" : "theory"} questions${quizMode === "mcq" && result.reusedCount ? ` (${result.reusedCount} reused from the course question bank)` : ""}.`;
       if (quizMode === "mcq") renderMcq();
       else {
-        renderTheory();
+        try {
+          renderTheory();
+        } catch (error) {
+          console.error("Theory question rendering failed:", error);
+          const panel = $("#theory-panel");
+          const root = $("#theory-questions");
+          panel.hidden = false;
+          root.hidden = false;
+          root.replaceChildren();
+          const fallback = document.createElement("p");
+          fallback.className = "message";
+          fallback.textContent = "The questions could not be displayed. Reload this practice session or generate the quiz again. " + (error?.message || "");
+          root.append(fallback);
+          setStatus("The quiz was generated, but the question display encountered an error.");
+        }
         $("#submit-theory").addEventListener("click", submitTheory);
       }
 
@@ -106,30 +120,68 @@ if (session) {
 
       let theoryInputs = [];
       function renderTheory() {
-        const root = $("#theory-questions");
-        const panel = $("#theory-panel");
-        panel.hidden = false;
-        root.hidden = false;
-        root.style.display = "grid";
+        const panel = document.getElementById("theory-panel");
+        const root = document.getElementById("theory-questions");
+        const button = document.getElementById("submit-theory");
+        if (!panel || !root || !button) throw new Error("The theory quiz elements are missing from the page.");
+
+        panel.removeAttribute("hidden");
+        root.removeAttribute("hidden");
+        root.style.setProperty("display", "grid", "important");
         root.replaceChildren();
         theoryInputs = [];
-        questions.forEach((item, index) => {
-          const questionText = typeof item === "string" ? item : String(item?.question || item?.prompt || item?.title || "");
-          const card = document.createElement("article"); card.className = "theory-card";
-          const number = document.createElement("p"); number.className = "quiz-question-number"; number.textContent = `THEORY QUESTION ${index + 1} OF ${questions.length}`;
-          const question = document.createElement("h3"); question.textContent = questionText || "Question text is unavailable. Please generate this quiz again.";
-          const label = document.createElement("label"); label.textContent = "Your answer";
-          const area = document.createElement("textarea"); area.rows = 6; area.maxLength = 6000; area.placeholder = "Write your answer here…";
-          area.value = typeof savedAnswers[index] === "string" ? savedAnswers[index] : "";
-          area.addEventListener("input", () => { savedAnswers[index] = area.value; persistQuiz(); });
-          const feedback = document.createElement("div"); feedback.className = "theory-feedback"; feedback.hidden = true;
-          label.append(area); card.append(number, question, label, feedback); root.append(card);
-          theoryInputs.push({ item: { ...((typeof item === "object" && item) ? item : {}), question: questionText }, area, feedback });
-          if (savedAssessments[index]) renderTheoryFeedback(feedback, savedAssessments[index]);
+
+        const items = Array.isArray(questions) ? questions : Array.from(questions || []);
+        if (!items.length) throw new Error("The generated quiz contains no question items.");
+
+        items.forEach((item, index) => {
+          const questionText = typeof item === "string"
+            ? item
+            : String(item?.question ?? item?.prompt ?? item?.questionText ?? item?.title ?? "");
+          const card = document.createElement("article");
+          card.className = "theory-card";
+          card.style.setProperty("display", "block", "important");
+
+          const number = document.createElement("p");
+          number.className = "quiz-question-number";
+          number.textContent = `THEORY QUESTION ${index + 1} OF ${items.length}`;
+
+          const question = document.createElement("h3");
+          question.textContent = questionText || "Question text is unavailable. Generate this quiz again.";
+
+          const label = document.createElement("label");
+          label.textContent = "Your answer";
+
+          const area = document.createElement("textarea");
+          area.rows = 6;
+          area.maxLength = 6000;
+          area.placeholder = "Write your answer here…";
+          area.value = savedAnswers && typeof savedAnswers[index] === "string" ? savedAnswers[index] : "";
+          area.addEventListener("input", () => {
+            savedAnswers[index] = area.value;
+            persistQuiz();
+          });
+
+          const feedback = document.createElement("div");
+          feedback.className = "theory-feedback";
+          feedback.hidden = true;
+          label.append(area);
+          card.append(number, question, label, feedback);
+          root.append(card);
+
+          const normalizedItem = item && typeof item === "object" ? { ...item, question: questionText } : { question: questionText };
+          theoryInputs.push({ item: normalizedItem, area, feedback });
+
+          const assessment = savedAssessments && savedAssessments[index];
+          if (assessment && typeof assessment === "object") {
+            try { renderTheoryFeedback(feedback, assessment); }
+            catch (error) { console.warn("Could not restore saved theory feedback:", error); }
+          }
         });
-        $("#submit-theory").disabled = false;
-        $("#submit-theory").textContent = "Submit all answers for feedback";
-        if (!root.children.length) setStatus("No questions were returned for this practice session. Please generate another quiz.");
+
+        button.disabled = false;
+        button.textContent = "Submit all answers for feedback";
+        setStatus(`Prepared ${items.length} theory questions. Write your answers below.`);
       }
 
       async function submitTheory() {
