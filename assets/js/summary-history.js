@@ -13,22 +13,51 @@ async function loadHistory() {
   button.disabled = true; list.replaceChildren();
   $("#history-status").textContent = "Loading saved PDFs…";
   const { data, error } = await supabase.from("note_summary_history")
-    .select("id,course_code,course_title,source_title,pdf_path,created_at")
-    .eq("user_id", session.user.id).eq("status", "ready")
+    .select("id,course_code,course_title,source_title,pdf_path,created_at,status")
+    .eq("user_id", session.user.id)
     .order("created_at", { ascending: false });
   if (error) {
     $("#history-status").textContent = "Could not load summary history. Refresh and try again.";
     list.textContent = "Summary history is unavailable.";
     button.disabled = false; return;
   }
-  if (!data?.length) {
-    $("#history-status").textContent = "";
+
+  const staleBefore = Date.now() - 10 * 60 * 1000;
+  const staleIds = (data || []).filter(item =>
+    item.status === "generating" && new Date(item.created_at).getTime() < staleBefore
+  ).map(item => item.id);
+  if (staleIds.length) {
+    const { error: cleanupError } = await supabase.from("note_summary_history")
+      .delete().in("id", staleIds).eq("user_id", session.user.id).eq("status", "generating");
+    if (cleanupError) console.error("Could not clear stale summary history reservations:", cleanupError.message);
+  }
+
+  const visibleItems = (data || []).filter(item => !staleIds.includes(item.id));
+  const readyItems = visibleItems.filter(item => item.status === "ready");
+  const pendingItems = visibleItems.filter(item => item.status === "generating");
+  if (!visibleItems.length) {
+    $("#history-status").textContent = staleIds.length
+      ? "An incomplete attempt was cleared. You can try generating that summary again."
+      : "";
     list.textContent = "No completed summaries yet. Generate a summary from one of your course notes.";
     button.disabled = false; return;
   }
-  $("#history-status").textContent = data.length + " saved PDF" + (data.length === 1 ? "" : "s");
-  data.forEach(item => {
+  $("#history-status").textContent = readyItems.length + " saved PDF" + (readyItems.length === 1 ? "" : "s") +
+    (pendingItems.length ? " · " + pendingItems.length + " incomplete or still-processing attempt" + (pendingItems.length === 1 ? "" : "s") : "");
+  visibleItems.forEach(item => {
     const card = document.createElement("article"); card.className = "summary-history-card";
+    if (item.status === "generating") {
+      const copy = document.createElement("div");
+      const course = document.createElement("p"); course.className = "eyebrow";
+      course.textContent = item.course_code + " — " + item.course_title;
+      const title = document.createElement("h3"); title.textContent = item.source_title;
+      const date = document.createElement("p"); date.className = "muted";
+      date.textContent = new Date(item.created_at).toLocaleString();
+      const pending = document.createElement("p"); pending.className = "message";
+      pending.textContent = "This attempt has not been saved as a completed summary yet. If it remains here for more than 10 minutes, refresh this page to clear it and try again.";
+      copy.append(course, title, date, pending);
+      card.append(copy); list.append(card); return;
+    }
     const copy = document.createElement("div");
     const course = document.createElement("p"); course.className = "eyebrow";
     course.textContent = item.course_code + " — " + item.course_title;
