@@ -697,8 +697,7 @@ ${sampledNotes}`;
       });
       const session = created[0];
       if (!session?.id) throw new Error("Could not start a secure quiz session. Please try again.");
-      const reusedCount = count - missing;
-      log("quiz_generated",{mode,count:snapshot.length,bankReused:reusedCount,sourceHash});
+      log("quiz_generated",{mode,count:snapshot.length,bankReused:chosenFromBank.length,sourceHash});
       return respond(res,200,{
         course:{id:course.id,code:course.code,title:course.title},
         sources:resources.map(r=>r.title),mode,quizSessionId:session.id,
