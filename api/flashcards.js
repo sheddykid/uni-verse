@@ -250,7 +250,7 @@ async function generateFlashcardsWithGroq(prompt, schema, log, cardCount) {
           { role: "user", content: prompt }
         ],
         reasoning_effort: "low",
-        max_completion_tokens: Math.min(3072, Math.max(1536, cardCount * 100)),
+        max_completion_tokens: Math.min(4096, Math.max(2048, cardCount * 160)),
         response_format: { type: "json_object" }
       })
     });
@@ -269,7 +269,9 @@ async function generateFlashcardsWithGroq(prompt, schema, log, cardCount) {
   log("groq_response_received", {
     status: response.status,
     durationMs: Date.now() - started,
-    model: result?.model || model
+    model: result?.model || model,
+    finishReason: result?.choices?.[0]?.finish_reason || null,
+    completionTokens: result?.usage?.completion_tokens || null
   });
   if (!response.ok) {
     const failure = new Error("Groq returned HTTP " + response.status + ": " + String(result?.error?.message || "Unknown provider error").slice(0, 180));
@@ -304,6 +306,51 @@ async function generateFlashcardsWithGroq(prompt, schema, log, cardCount) {
   }
 }
 
+function usableFlashcards(output) {
+  if (!Array.isArray(output?.flashcards)) return [];
+  return output.flashcards
+    .filter(item => item && typeof item.front === "string" && typeof item.back === "string")
+    .map(item => ({ front: item.front.trim(), back: item.back.trim() }))
+    .filter(item => item.front.length > 0 && item.front.length <= 300 && item.back.length > 0 && item.back.length <= 500);
+}
+
+async function ensureFlashcardCount(output, prompt, schema, log, targetCount) {
+  const cards = [];
+  const seen = new Set();
+  const addUnique = items => {
+    for (const item of items) {
+      const key = normalizeFront(item.front);
+      if (!key || seen.has(key) || cards.length >= targetCount) continue;
+      seen.add(key);
+      cards.push(item);
+    }
+  };
+  addUnique(usableFlashcards(output));
+  log("flashcard_output_count_checked", { received: Array.isArray(output?.flashcards) ? output.flashcards.length : 0, usable: cards.length, required: targetCount });
+  for (let attempt = 1; cards.length < targetCount && attempt <= 2; attempt++) {
+    const missing = targetCount - cards.length;
+    const existingPrompts = cards.map(item => item.front).join("\n");
+    const repairPrompt = prompt.replace(
+      "Create exactly " + targetCount + " useful study flashcards",
+      "Create exactly " + missing + " additional useful study flashcards"
+    ) + "\n\nREPAIR REQUEST: Generate exactly " + missing + " NEW flashcards only. Do not repeat or rephrase any existing prompt below.\nExisting prompts:\n" + existingPrompts + "\nReturn the same JSON shape with exactly " + missing + " items.";
+    log("flashcard_count_repair_started", { attempt, missing });
+    try {
+      const repaired = await generateFlashcardsWithGroq(compactPromptForGroq(repairPrompt, log), schema, log, missing);
+      const before = cards.length;
+      addUnique(usableFlashcards(repaired));
+      log("flashcard_count_repair_completed", { attempt, requested: missing, added: cards.length - before, total: cards.length, required: targetCount });
+    } catch (error) {
+      log("flashcard_count_repair_failed", { attempt, statusCode: error?.statusCode || null, error: error?.message || String(error) });
+    }
+  }
+  if (cards.length !== targetCount) {
+    const error = new Error("The AI generated " + cards.length + " usable flashcards, but " + targetCount + " are required. Please try again.");
+    error.statusCode = 502;
+    throw error;
+  }
+  return cards;
+}
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return respond(res, 405, { error: "Method not allowed." }); }
   const auth = req.headers.authorization || "";
@@ -462,12 +509,13 @@ ${excerpts.join("\n\n---\n\n")}`;
         throw fallbackError;
       }
     }
+    const normalizedCards = await ensureFlashcardCount(parsedOutput, prompt, schema, log, newCount);
     const validatedOutput = z.object({
       flashcards: z.array(z.object({
         front: z.string().min(1).max(300),
         back: z.string().min(1).max(500)
       })).length(newCount)
-    }).safeParse(parsedOutput);
+    }).safeParse({ flashcards: normalizedCards });
     if (!validatedOutput.success) {
       console.error("AI flashcard output failed validation:", validatedOutput.error.issues);
       throw new Error("The AI returned flashcards in an unexpected format.");
