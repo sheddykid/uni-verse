@@ -419,7 +419,13 @@ export default async function handler(req, res) {
       const download = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/course-resources/${storagePath}`, {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }
       });
-      if (!download.ok) return respond(res, 403, { error: `Could not access the selected note “${resource.title}”.` });
+      if (!download.ok) {
+        log("note_download_failed", { status: download.status, resourceId: resource.id, fileName: resource.file_name });
+        if (download.status === 404) {
+          return respond(res, 410, { error: `The file for “${resource.title}” is missing from storage. Ask the course administrator to re-upload this note.` });
+        }
+        return respond(res, 403, { error: `Could not access “${resource.title}” in storage (HTTP ${download.status}). Ask the course administrator to check the note file permissions.` });
+      }
       const contentLength = Number(download.headers.get("content-length") || 0);
       if (contentLength > MAX_FILE_BYTES) return respond(res, 413, { error: `“${resource.title}” exceeds the 12 MB per-file processing limit.` });
       const bytes = Buffer.from(await download.arrayBuffer());
