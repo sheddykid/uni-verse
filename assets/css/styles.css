@@ -1138,3 +1138,8 @@ html[data-theme="dark"] .student-drawer-settings-link{background:#263451;color:#
 html[data-theme="dark"] .analytics-trend-line{stroke:#91a0ff}
 html[data-theme="dark"] .analytics-trend-point{fill:var(--surface);stroke:#91a0ff}
 @media(max-width:520px){.analytics-trend{min-height:180px;padding-top:8px}.analytics-chart-tick,.analytics-chart-date{font-size:10px}}
+
+/* Lighthouse accessibility fixes for the public sign-in page */
+.brand-panel .eyebrow{color:#8b96ff}
+.form-card .eyebrow{color:#4f5cc9}
+.form-card .muted,.form-card .form-foot{color:#626d83}
