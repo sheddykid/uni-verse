@@ -2,6 +2,17 @@ name: Authenticated UNI-VERSE Lighthouse audit
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "student.html"
+      - "admin.html"
+      - "assets/js/student-navigation.js"
+      - "assets/js/admin-navigation.js"
+      - "assets/css/styles.css"
+      - "vercel.json"
+      - ".github/workflows/authenticated-lighthouse.yml"
 
 permissions:
   contents: read
