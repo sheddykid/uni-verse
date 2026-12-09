@@ -32,12 +32,29 @@ export function enablePasswordToggles(root=document) {
     wrapper.append(toggle);
   });
 }
-export async function requireProfile() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) { location.replace("./index.html"); return null; }
-  const { data: profile, error } = await supabase.from("profiles").select("id,full_name,matric_number,role,department_id,is_verified").eq("id", user.id).single();
-  if (error || !profile) { await supabase.auth.signOut(); location.replace("./index.html"); return null; }
-  return { user, profile };
+let profilePromise;
+export function requireProfile() {
+  // Navigation and page modules can both request the same profile during startup.
+  // Share one in-flight request so auth/profile are not fetched twice on each page.
+  if (!profilePromise) {
+    profilePromise = (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { location.replace("./index.html"); return null; }
+      const { data: profile, error } = await supabase.from("profiles")
+        .select("id,full_name,matric_number,role,department_id,is_verified")
+        .eq("id", user.id).single();
+      if (error || !profile) {
+        await supabase.auth.signOut();
+        location.replace("./index.html");
+        return null;
+      }
+      return { user, profile };
+    })().catch(error => {
+      profilePromise = null;
+      throw error;
+    });
+  }
+  return profilePromise;
 }
 export async function signOut() {
   await supabase.auth.signOut();
