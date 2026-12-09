@@ -31,7 +31,7 @@ try {
     () => !location.pathname.endsWith("/") && !location.pathname.endsWith("/index.html"),
     { timeout: 30000 }
   );
-  await page.waitForTimeout(2500);
+  await new Promise(resolve => setTimeout(resolve, 2500));
   if (/login|index\.html/i.test(page.url())) {
     throw new Error("Login did not complete. Check the audit account credentials and confirmation status.");
   }
@@ -42,7 +42,7 @@ try {
   ]) {
     const url = new URL(target.path, origin).href;
     await page.goto(url, { waitUntil: "networkidle2" });
-    await page.waitForTimeout(1800);
+    await new Promise(resolve => setTimeout(resolve, 1800));
     const currentUrl = page.url();
     const heading = await page.locator("h1").first().textContent().catch(() => "");
     if (/index\.html|login/i.test(currentUrl) || !heading?.trim()) {
