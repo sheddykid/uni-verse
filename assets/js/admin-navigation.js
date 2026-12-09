@@ -11,7 +11,7 @@ if (session && session.profile.role !== "admin") {
   mount.innerHTML = `
     <button class="student-menu-trigger admin-menu-trigger" type="button" aria-label="Open administrator menu" aria-expanded="false" aria-controls="admin-drawer">☰</button>
     <div class="student-drawer-backdrop" hidden></div>
-    <aside class="student-drawer" id="admin-drawer" aria-label="Administrator navigation" aria-hidden="true">
+    <aside class="student-drawer" id="admin-drawer" aria-label="Administrator navigation" aria-hidden="true" inert>
       <div class="student-drawer-head">
         <div class="student-profile-mark">U</div>
         <div class="student-profile-copy"><strong>${session.profile.full_name || "Administrator"}</strong><span>Administration</span></div>
@@ -33,13 +33,14 @@ if (session && session.profile.role !== "admin") {
   const $ = selector => mount.querySelector(selector);
   const trigger = $(".student-menu-trigger"), drawer = $(".student-drawer"), backdrop = $(".student-drawer-backdrop");
   function setDrawer(open) {
+    drawer.inert = !open;
     drawer.classList.toggle("is-open", open);
     drawer.setAttribute("aria-hidden", String(!open));
     trigger.setAttribute("aria-expanded", String(open));
     backdrop.hidden = !open;
     document.body.classList.toggle("student-drawer-open", open);
   }
-  trigger.addEventListener("click", () => setDrawer(true));
+  trigger.addEventListener("click", () => { setDrawer(true); $(".student-drawer-close").focus(); });
   $(".student-drawer-close").addEventListener("click", () => setDrawer(false));
   backdrop.addEventListener("click", () => setDrawer(false));
   $(".student-drawer-links").addEventListener("click", event => { if (event.target.closest("a")) setDrawer(false); });
