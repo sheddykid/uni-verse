@@ -1150,3 +1150,30 @@ html[data-theme="dark"] .analytics-trend-point{fill:var(--surface);stroke:#91a0f
 .dashboard .eyebrow{color:#4f5cc9}
 html[data-theme="dark"] .dashboard .muted,html[data-theme="dark"] .topbar .muted{color:var(--muted)}
 html[data-theme="dark"] .dashboard .eyebrow{color:#aeb8ff}
+
+
+/* December 2026 Lighthouse accessibility corrections. */
+.dashboard .resource-meta,
+.dashboard .calendar-weekday,
+.dashboard .timetable-reminder-note { color: #626d83; }
+html[data-theme="dark"] .dashboard .resource-meta,
+html[data-theme="dark"] .dashboard .calendar-weekday,
+html[data-theme="dark"] .dashboard .timetable-reminder-note { color: var(--muted); }
+.calendar-day.is-outside { opacity: 1; color: #626d83; }
+html[data-theme="dark"] .calendar-day.is-outside { color: var(--muted); }
+.department-option input,
+.admin-editor-departments .department-option input {
+  width: 24px; height: 24px; min-width: 24px; min-height: 24px;
+  flex: 0 0 24px;
+}
+.video-card h2 {
+  margin: 5px 0 8px; font-size: 1.17rem; line-height: 1.4; overflow-wrap: anywhere;
+}
+
+/* Reserve space while administrator resource tables are loading. */
+.admin-table-scroll { min-height: 280px; }
+#notes-table { min-height: 560px; }
+@media (max-width: 600px) {
+  #notes-table { min-height: 760px; }
+  #uploaded-videos-table, #youtube-videos-table { min-height: 340px; }
+}
