@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import chromeLauncher from "chrome-launcher";
+import { launch as launchChrome } from "chrome-launcher";
 import puppeteer from "puppeteer-core";
 import lighthouse from "lighthouse";
 
@@ -12,7 +12,7 @@ if (!email || !password) throw new Error("Missing AUDIT_EMAIL or AUDIT_PASSWORD 
 const outputDir = "lighthouse-reports";
 await fs.mkdir(outputDir, { recursive: true });
 
-const chrome = await chromeLauncher.launch({
+const chrome = await launchChrome({
   chromeFlags: ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
 });
 let browser;
