@@ -1143,3 +1143,10 @@ html[data-theme="dark"] .analytics-trend-point{fill:var(--surface);stroke:#91a0f
 .brand-panel .eyebrow{color:#8b96ff}
 .form-card .eyebrow{color:#4f5cc9}
 .form-card .muted,.form-card .form-foot{color:#626d83}
+
+
+/* Lighthouse fixes for authenticated dashboards */
+.dashboard .muted,.topbar .muted{color:#626d83}
+.dashboard .eyebrow{color:#4f5cc9}
+html[data-theme="dark"] .dashboard .muted,html[data-theme="dark"] .topbar .muted{color:var(--muted)}
+html[data-theme="dark"] .dashboard .eyebrow{color:#aeb8ff}
