@@ -44,7 +44,7 @@ try {
     await page.goto(url, { waitUntil: "networkidle2" });
     await new Promise(resolve => setTimeout(resolve, 1800));
     const currentUrl = page.url();
-    const heading = await page.locator("h1").first().textContent().catch(() => "");
+    const heading = await page.$eval("h1", element => element.textContent).catch(() => "");
     if (/index\.html|login/i.test(currentUrl) || !heading?.trim()) {
       throw new Error(`Could not access ${target.name}. Current URL: ${currentUrl}`);
     }
