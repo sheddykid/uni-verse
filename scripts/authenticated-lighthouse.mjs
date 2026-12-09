@@ -75,6 +75,6 @@ try {
   await fs.writeFile(path.join(outputDir, "summary.json"), JSON.stringify(summary, null, 2));
   console.log("Authenticated Lighthouse audit completed.");
 } finally {
-  if (browser) await browser.disconnect().catch(() => {});
-  await chrome.kill().catch(() => {});
+  try { browser?.disconnect(); } catch {}
+  try { await chrome.kill(); } catch {}
 }
