@@ -13,25 +13,25 @@ const outputDir = "lighthouse-reports";
 await fs.mkdir(outputDir, { recursive: true });
 
 const targets = [
-  { name: "student-dashboard", path: "/student.html", role: "student" },
-  { name: "course-notes", path: "/notes.html", role: "student" },
-  { name: "past-questions", path: "/past-questions.html", role: "student" },
-  { name: "quizzes", path: "/quizzes.html", role: "student" },
-  { name: "academic-timetable", path: "/timetable.html", role: "student" },
-  { name: "quiz-analytics", path: "/quiz-analytics.html", role: "student" },
-  { name: "quiz-history", path: "/quiz-history.html", role: "student" },
-  { name: "flashcards", path: "/flashcards.html", role: "student" },
-  { name: "ai-note-summarizer", path: "/note-summarizer.html", role: "student" },
-  { name: "summary-history", path: "/summary-history.html", role: "student" },
-  { name: "uploaded-videos", path: "/videos.html", role: "student" },
-  { name: "youtube-tutorials", path: "/youtube-videos.html", role: "student" },
-  { name: "settings", path: "/settings.html", role: "student" },
-  { name: "admin-dashboard", path: "/admin.html", role: "admin" },
-  { name: "admin-add-course", path: "/admin-add-course.html", role: "admin" },
-  { name: "admin-resources", path: "/admin-resources.html", role: "admin" },
-  { name: "admin-videos", path: "/admin-videos.html", role: "admin" },
-  { name: "admin-manage", path: "/admin-manage.html", role: "admin" },
-  { name: "admin-verifications", path: "/admin-verifications.html", role: "admin" }
+  { name: "student-dashboard", path: "/student", role: "student" },
+  { name: "course-notes", path: "/notes", role: "student" },
+  { name: "past-questions", path: "/past-questions", role: "student" },
+  { name: "quizzes", path: "/quizzes", role: "student" },
+  { name: "academic-timetable", path: "/timetable", role: "student" },
+  { name: "quiz-analytics", path: "/quiz-analytics", role: "student" },
+  { name: "quiz-history", path: "/quiz-history", role: "student" },
+  { name: "flashcards", path: "/flashcards", role: "student" },
+  { name: "ai-note-summarizer", path: "/note-summarizer", role: "student" },
+  { name: "summary-history", path: "/summary-history", role: "student" },
+  { name: "uploaded-videos", path: "/videos", role: "student" },
+  { name: "youtube-tutorials", path: "/youtube-videos", role: "student" },
+  { name: "settings", path: "/settings", role: "student" },
+  { name: "admin-dashboard", path: "/admin", role: "admin" },
+  { name: "admin-add-course", path: "/admin-add-course", role: "admin" },
+  { name: "admin-resources", path: "/admin-resources", role: "admin" },
+  { name: "admin-videos", path: "/admin-videos", role: "admin" },
+  { name: "admin-manage", path: "/admin-manage", role: "admin" },
+  { name: "admin-verifications", path: "/admin-verifications", role: "admin" }
 ];
 
 const devices = [
@@ -115,15 +115,17 @@ try {
       try {
         const result = await lighthouse(url, {
           port: chrome.port,
-          output: "html",
+          output: ["html", "json"],
           logLevel: "error",
           onlyCategories: ["performance", "accessibility", "best-practices"],
           disableStorageReset: true,
           formFactor: device.formFactor,
           screenEmulation: device.screenEmulation
         });
+        const [htmlReport, jsonReport] = result.report;
         const filename = `${target.name}-${device.name}.html`;
-        await fs.writeFile(path.join(outputDir, filename), result.report);
+        await fs.writeFile(path.join(outputDir, filename), htmlReport);
+        await fs.writeFile(path.join(outputDir, `${target.name}-${device.name}.json`), jsonReport);
         const scores = Object.fromEntries(
           Object.entries(result.lhr.categories).map(([key, category]) => [
             key, category.score == null ? null : Math.round(category.score * 100)
