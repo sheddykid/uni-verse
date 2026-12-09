@@ -39,6 +39,8 @@ if (session && session.profile.role !== "admin") {
     trigger.setAttribute("aria-expanded", String(open));
     backdrop.hidden = !open;
     document.body.classList.toggle("student-drawer-open", open);
+    if (open) $(".student-drawer-close").focus();
+    else trigger.focus();
   }
   trigger.addEventListener("click", () => { setDrawer(true); $(".student-drawer-close").focus(); });
   $(".student-drawer-close").addEventListener("click", () => setDrawer(false));
