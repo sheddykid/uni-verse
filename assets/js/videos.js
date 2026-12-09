@@ -196,7 +196,7 @@ if (session) {
           courseLabel.textContent = video.courses?.code
             ? video.courses.code + " · " + (video.courses.title || "")
             : "Course tutorial";
-          const title = document.createElement("h3");
+          const title = document.createElement("h2");
           title.textContent = video.title;
           body.append(courseLabel, title);
           if (video.topic) {
@@ -393,7 +393,7 @@ if (session) {
         courseLabel.textContent = video.courses?.code
           ? video.courses.code + " · " + (video.courses.title || "")
           : "Course tutorial";
-        const title = document.createElement("h3");
+        const title = document.createElement("h2");
         title.textContent = video.title;
         body.append(courseLabel, title);
 
