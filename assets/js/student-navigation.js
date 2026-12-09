@@ -20,7 +20,7 @@ if (session) {
   mount.innerHTML = `
     <button class="student-menu-trigger" type="button" aria-label="Open student menu" aria-expanded="false" aria-controls="student-drawer"><span aria-hidden="true">☰</span></button>
     <div class="student-drawer-backdrop" hidden></div>
-    <aside class="student-drawer" id="student-drawer" aria-label="Student navigation" aria-hidden="true">
+    <aside class="student-drawer" id="student-drawer" aria-label="Student navigation" aria-hidden="true" inert>
       <div class="student-drawer-head">
         <div class="student-profile-mark" aria-hidden="true">U</div>
         <div class="student-profile-copy"><strong class="student-profile-name"></strong><span class="student-profile-matric"></span></div>
@@ -111,6 +111,7 @@ if (session) {
   $(".student-drawer-footer-links").append(settingsLink);
 
   function setDrawer(open) {
+    drawer.inert = !open;
     drawer.classList.toggle("is-open", open);
     drawer.setAttribute("aria-hidden", String(!open));
     trigger.setAttribute("aria-expanded", String(open));
