@@ -8,14 +8,14 @@ if (session) {
   await loadQuizHistory();
 }
 
-function renderAttemptReview(details, attempt) {
-  (attempt.review || []).forEach((item, index) => {
+function renderAttemptReview(details, reviewItems, mode) {
+  (reviewItems || []).forEach((item, index) => {
     const review = document.createElement("div");
     review.className = "quiz-history-review";
     const question = document.createElement("strong");
     question.textContent = (index + 1) + ". " + (item.question || "Theory response");
     review.append(question);
-    if (attempt.mode === "mcq" && Array.isArray(item.options)) {
+    if (mode === "mcq" && Array.isArray(item.options)) {
       const chosen = document.createElement("p");
       chosen.textContent = "Your answer: " + (item.options[item.selectedIndex] || "—");
       const correct = document.createElement("p");
@@ -43,7 +43,7 @@ async function loadQuizHistory() {
   root.replaceChildren();
   status.textContent = "Loading your previous attempts…";
   const { data, error } = await supabase.from("quiz_attempts")
-    .select("id,course_code,course_title,source_title,mode,score,total,percentage,review,completed_at")
+    .select("id,course_code,course_title,source_title,mode,score,total,percentage,completed_at")
     .order("completed_at", { ascending: false }).limit(50);
   if (error) {
     status.textContent = "Could not load quiz history. Refresh and try again.";
@@ -78,11 +78,26 @@ async function loadQuizHistory() {
     const summary = document.createElement("summary");
     summary.textContent = "Review this attempt";
     details.append(summary);
-    details.addEventListener("toggle", () => {
-      if (details.open && details.dataset.loaded !== "true") {
-        renderAttemptReview(details, attempt);
-        details.dataset.loaded = "true";
+    details.addEventListener("toggle", async () => {
+      if (!details.open || details.dataset.loaded === "true" || details.dataset.loading === "true") return;
+      details.dataset.loading = "true";
+      const loading = document.createElement("p");
+      loading.className = "muted";
+      loading.textContent = "Loading this attempt's review…";
+      details.append(loading);
+      const { data: reviewData, error: reviewError } = await supabase.from("quiz_attempts")
+        .select("review,mode").eq("id", attempt.id).single();
+      loading.remove();
+      details.dataset.loading = "false";
+      if (reviewError) {
+        const message = document.createElement("p");
+        message.className = "message";
+        message.textContent = "Could not load this review. Close and reopen it to try again.";
+        details.append(message);
+        return;
       }
+      renderAttemptReview(details, reviewData?.review, reviewData?.mode || attempt.mode);
+      details.dataset.loaded = "true";
     });
     card.append(details);
     fragment.append(card);
