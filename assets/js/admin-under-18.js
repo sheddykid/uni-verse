@@ -19,7 +19,7 @@ else if(session) {
    const received=profile.guardian_consent_received_at?new Date(profile.guardian_consent_received_at).toLocaleString("en-NG"):"";
    card.innerHTML='<div class="minor-account-heading"><div><h2>'+escape(profile.full_name)+'</h2><p class="muted">'+escape(profile.matric_number)+'</p></div><span class="minor-status">'+escape(status.replaceAll("_"," "))+'</span></div><dl><div><dt>Date of birth</dt><dd>'+escape(dob)+'</dd></div><div><dt>Guardian email</dt><dd>'+escape(profile.guardian_email)+'</dd></div><div><dt>Consent request</dt><dd>'+escape(requested)+'</dd></div>'+(received?'<div><dt>Consent recorded</dt><dd>'+escape(received)+'</dd></div>':'')+'</dl><div class="minor-account-actions"><button class="btn primary send-guardian" type="button">Send guardian request</button>'+(status!=="received"?'<button class="btn secondary mark-consent" type="button">Mark consent received</button>':'')+'</div>';
    const send=card.querySelector(".send-guardian");
-   send.addEventListener("click",async()=>{
+   if(send)send.addEventListener("click",async()=>{
     if(!profile.guardian_email)return showMessage(message,"No guardian email is saved for this account.");
     send.disabled=true;send.textContent="Sending…";
     const {data,error}=await supabase.functions.invoke("send-guardian-consent",{body:{userId:profile.id}});
