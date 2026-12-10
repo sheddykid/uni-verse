@@ -102,7 +102,14 @@ form.addEventListener("submit", async event => {
   clearInterval(expiryTimer);
   clearInterval(resendTimer);
   sessionStorage.removeItem("uniVersePendingEmail");
-  if (data.session) {\n    try {\n      await supabase.functions.invoke("minor-signup-notification");\n    } catch (notificationError) {\n      console.error("[UNI-VERSE under-18 notification]", notificationError);\n    }\n    location.replace("./student.html");\n  }
+  if (data.session) {
+    try {
+      await supabase.functions.invoke("minor-signup-notification");
+    } catch (notificationError) {
+      console.error("[UNI-VERSE under-18 notification]", notificationError);
+    }
+    location.replace("./student.html");
+  }
   else location.replace("./index.html?verified=1");
 });
 
