@@ -123,6 +123,7 @@ with check (
 );
 
 
+
 create or replace function public.guard_profile_updates()
 returns trigger
 language plpgsql
@@ -130,31 +131,28 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if not private.is_admin() and (
-    new.id is distinct from old.id
-    or new.matric_number is distinct from old.matric_number
-    or new.department_id is distinct from old.department_id
-    or new.role is distinct from old.role
-    or new.verification_terms_accepted is distinct from old.verification_terms_accepted
-    or new.verification_terms_accepted_at is distinct from old.verification_terms_accepted_at
-    or new.is_verified is distinct from old.is_verified
-    or new.verified_at is distinct from old.verified_at
-    or new.verified_by is distinct from old.verified_by
-    or new.date_of_birth is distinct from old.date_of_birth
-    or new.guardian_email is distinct from old.guardian_email
-    or new.guardian_consent_status is distinct from old.guardian_consent_status
-    or new.guardian_consent_requested_at is distinct from old.guardian_consent_requested_at
-    or new.guardian_consent_received_at is distinct from old.guardian_consent_received_at
-    or new.minor_admin_notified_at is distinct from old.minor_admin_notified_at
-    or new.created_at is distinct from old.created_at
-  ) then
+  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
+    and not private.is_admin()
+    and (
+      new.id is distinct from old.id
+      or new.matric_number is distinct from old.matric_number
+      or new.department_id is distinct from old.department_id
+      or new.role is distinct from old.role
+      or new.verification_terms_accepted is distinct from old.verification_terms_accepted
+      or new.verification_terms_accepted_at is distinct from old.verification_terms_accepted_at
+      or new.is_verified is distinct from old.is_verified
+      or new.verified_at is distinct from old.verified_at
+      or new.verified_by is distinct from old.verified_by
+      or new.date_of_birth is distinct from old.date_of_birth
+      or new.guardian_email is distinct from old.guardian_email
+      or new.guardian_consent_status is distinct from old.guardian_consent_status
+      or new.guardian_consent_requested_at is distinct from old.guardian_consent_requested_at
+      or new.guardian_consent_received_at is distinct from old.guardian_consent_received_at
+      or new.minor_admin_notified_at is distinct from old.minor_admin_notified_at
+      or new.created_at is distinct from old.created_at
+    ) then
     raise exception 'You may only update your profile name. Protected account and consent fields cannot be changed.';
   end if;
   return new;
 end;
 $function$;
-
-drop trigger if exists profiles_guard_sensitive_fields on public.profiles;
-create trigger profiles_guard_sensitive_fields
-before update on public.profiles
-for each row execute function public.guard_profile_updates();
