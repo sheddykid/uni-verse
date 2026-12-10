@@ -29,7 +29,7 @@ form.addEventListener("submit", async event => {
   const age = calculateAge(dobInput.value);
   if (age === null) return showMessage(message,"Enter a valid date of birth.");
   const guardian = guardianEmail.value.trim().toLowerCase();
-  if (age < 18 && (!guardian || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian))) {
+  if (age < 18 && (!guardian || guardian === pending.email.trim().toLowerCase() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian))) {
     guardianFields.hidden = false;
     guardianEmail.required = true;
     return showMessage(message,"Enter a valid parent or legal guardian email address different from your own.");
