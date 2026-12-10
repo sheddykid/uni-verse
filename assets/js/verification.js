@@ -1,6 +1,6 @@
 import { supabase, requireProfile } from "./supabase.js";
 
-const session = await requireProfile();
+const session = await requireProfile({ allowUnverified: true });
 if (session) {
   const { user, profile } = session;
   if (profile.role === "admin") {
