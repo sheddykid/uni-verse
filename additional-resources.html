@@ -14,18 +14,19 @@
   <a class="brand" href="./student.html"><span class="brand-mark small">U</span> UNI-VERSE</a>
 </header>
 <main class="dashboard resource-dashboard additional-resources-page">
-  <a class="settings-back" href="./student.html">← Back to dashboard</a>
+  <a class="settings-back" id="resources-back-link" href="./student.html">← Back to dashboard</a>
   <p class="eyebrow">UNI-VERSE</p>
   <h1>Additional Resources</h1>
   <p class="muted hub-intro">Find help, platform policies and important legal information about UNI-VERSE.</p>
   <nav class="additional-resource-list" aria-label="Additional resources">
     <a href="./help-center.html"><span>Help Center</span><span aria-hidden="true">→</span></a>
-    <a href="./terms.html"><span>Terms of Service</span><span aria-hidden="true">→</span></a>
+    <a href="./terms.html?return=settings"><span>Terms of Service</span><span aria-hidden="true">→</span></a>
     <a href="./privacy-policy.html"><span>Privacy Policy</span><span aria-hidden="true">→</span></a>
     <a href="./cookie-use.html"><span>Cookie Use</span><span aria-hidden="true">→</span></a>
     <a href="./legal-notices.html"><span>Legal Notices</span><span aria-hidden="true">→</span></a>
   </nav>
 </main>
+<script type="module" src="./assets/js/resource-navigation.js"></script>
 <style>
 .additional-resources-page{max-width:900px}
 .additional-resources-page .additional-resource-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch;width:100%;max-width:720px;margin-top:30px}
