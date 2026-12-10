@@ -13,6 +13,7 @@ alter table public.profiles
   add constraint profiles_guardian_consent_status_check
   check (guardian_consent_status in ('not_required','awaiting_admin','requested','received'));
 
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -28,6 +29,7 @@ declare
   v_date_of_birth date;
   v_guardian_email text;
   v_is_minor boolean;
+  v_today date := (now() at time zone 'Africa/Lagos')::date;
 begin
   v_full_name := nullif(btrim(new.raw_user_meta_data ->> 'full_name'), '');
   v_matric_number := nullif(upper(btrim(new.raw_user_meta_data ->> 'matric_number')), '');
@@ -40,11 +42,16 @@ begin
   if v_dob_text is null then raise exception 'Date of birth is required before creating an account.'; end if;
   begin v_date_of_birth := v_dob_text::date;
   exception when invalid_datetime_format or datetime_field_overflow then raise exception 'Enter a valid date of birth.'; end;
-  if v_date_of_birth >= current_date then raise exception 'Date of birth must be in the past.'; end if;
-  v_is_minor := current_date < (v_date_of_birth + interval '18 years')::date;
+  if v_date_of_birth >= v_today then raise exception 'Date of birth must be in the past.'; end if;
+  v_is_minor := v_today < (v_date_of_birth + interval '18 years')::date;
   v_guardian_email := nullif(lower(btrim(new.raw_user_meta_data ->> 'guardian_email')), '');
-  if v_is_minor and (v_guardian_email is null or length(v_guardian_email) > 254 or v_guardian_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$') then
-    raise exception 'A valid parent or legal guardian email is required for users under 18.';
+  if v_is_minor and (
+    v_guardian_email is null
+    or length(v_guardian_email) > 254
+    or v_guardian_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+    or v_guardian_email = lower(new.email)
+  ) then
+    raise exception 'A valid parent or legal guardian email different from the student email is required for users under 18.';
   end if;
   begin v_department_id := v_department_text::uuid;
   exception when invalid_text_representation then raise exception 'Please select a valid active department.'; end;
