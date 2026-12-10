@@ -1,7 +1,7 @@
 import {supabase,requireProfile,showMessage} from "./supabase.js";
 const session=await requireProfile();
-if(session?.profile.role!=="admin"){location.replace("./student.html");}
-else {
+if(session && session.profile.role!=="admin"){location.replace("./student.html");}
+else if(session) {
  const list=document.querySelector("#minor-list"),message=document.querySelector("#minor-message");
  document.querySelector("#user-label").textContent=session.profile.full_name||session.user.email||"Administrator";
  const escape=value=>String(value??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
