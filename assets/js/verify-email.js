@@ -104,7 +104,8 @@ form.addEventListener("submit", async event => {
   sessionStorage.removeItem("uniVersePendingEmail");
   if (data.session) {
     try {
-      await supabase.functions.invoke("minor-signup-notification");
+      const notification = await supabase.functions.invoke("minor-signup-notification");
+      if (notification.error) console.error("[UNI-VERSE under-18 notification]", notification.error);
     } catch (notificationError) {
       console.error("[UNI-VERSE under-18 notification]", notificationError);
     }
