@@ -33,7 +33,7 @@ export function enablePasswordToggles(root=document) {
   });
 }
 let profilePromise;
-export function requireProfile() {
+export function requireProfile({ allowUnverified = false } = {}) {
   // Navigation and page modules can both request the same profile during startup.
   // Share one in-flight request so auth/profile are not fetched twice on each page.
   if (!profilePromise) {
@@ -50,6 +50,11 @@ export function requireProfile() {
       }
       if (profile.role !== "admin" && ["awaiting_admin", "requested"].includes(profile.guardian_consent_status)) {
         location.replace("./under-18-pending.html");
+        return null;
+      }
+      if (!allowUnverified && profile.role !== "admin"
+        && profile.guardian_consent_status === "received" && !profile.is_verified) {
+        location.replace("./verification.html");
         return null;
       }
       return { user, profile };
