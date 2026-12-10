@@ -7,7 +7,7 @@ else if(session) {
  const escape=value=>String(value??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  async function load(){
   list.innerHTML='<p class="muted">Loading accounts…</p>';
-  const {data,error}=await supabase.from("profiles").select("id,full_name,matric_number,date_of_birth,guardian_email,guardian_consent_status,guardian_consent_requested_at,guardian_consent_received_at").not("guardian_consent_status","eq","not_required").order("created_at",{ascending:false});
+  const {data,error}=await supabase.from("profiles").select("id,full_name,matric_number,date_of_birth,guardian_email,guardian_consent_status,guardian_consent_requested_at,guardian_consent_received_at,is_verified").not("guardian_consent_status","eq","not_required").order("created_at",{ascending:false});
   if(error){list.textContent="Could not load under-18 accounts: "+error.message;return;}
   if(!data?.length){list.innerHTML='<p class="muted">No under-18 accounts have been registered.</p>';return;}
   list.replaceChildren();
