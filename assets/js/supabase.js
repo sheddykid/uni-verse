@@ -48,7 +48,11 @@ export function requireProfile() {
         location.replace("./index.html");
         return null;
       }
-      if (profile.role !== "admin" && ["awaiting_admin", "requested"].includes(profile.guardian_consent_status)) {\n        location.replace("./under-18-pending.html");\n        return null;\n      }\n      return { user, profile };
+      if (profile.role !== "admin" && ["awaiting_admin", "requested"].includes(profile.guardian_consent_status)) {
+        location.replace("./under-18-pending.html");
+        return null;
+      }
+      return { user, profile };
     })().catch(error => {
       profilePromise = null;
       throw error;
