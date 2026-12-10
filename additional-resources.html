@@ -7,7 +7,7 @@
 <title>UNI-VERSE | Additional Resources</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261124">
 <script src="./assets/js/theme-init.js"></script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=header-dark-progress-20261128">
+<link rel="stylesheet" href="./assets/css/styles.css?v=resources-stack-20261210">
 </head>
 <body>
 <header class="topbar">
@@ -18,24 +18,21 @@
   <p class="eyebrow">UNI-VERSE</p>
   <h1>Additional Resources</h1>
   <p class="muted hub-intro">Find help, platform policies and important legal information about UNI-VERSE.</p>
-  <nav class="additional-resource-list" aria-label="Additional resources">
+  <div class="additional-resource-list" aria-label="Additional resources">
     <a href="./legal-notices.html"><span>Legal Notices</span><span aria-hidden="true">→</span></a>
     <a href="./terms.html"><span>Terms of Service</span><span aria-hidden="true">→</span></a>
     <a href="./privacy-policy.html"><span>Privacy Policy</span><span aria-hidden="true">→</span></a>
     <a href="./cookie-use.html"><span>Cookie Policy</span><span aria-hidden="true">→</span></a>
     <a href="./help-center.html"><span>Help Center</span><span aria-hidden="true">→</span></a>
-  </nav>
+  </div>
 </main>
 <script type="module" src="./assets/js/resource-navigation.js"></script>
 <style>
-.additional-resources-page{max-width:900px}
-.additional-resources-page .additional-resource-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch;width:100%;max-width:720px;margin-top:30px}
-.additional-resources-page .additional-resource-list>a{display:flex!important;grid-column:1/-1;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:16px;padding:17px 2px;border-bottom:1px solid var(--border);color:var(--text);font-weight:700;text-decoration:none;transition:color .15s,padding .15s}
-.additional-resources-page .additional-resource-list>a:first-child{border-top:1px solid var(--border)}
-.additional-resources-page .additional-resource-list>a span:last-child{color:var(--muted);font-size:1.2rem}
-.additional-resources-page .additional-resource-list>a:hover{color:var(--primary,#5365e8);padding-left:8px}
-html[data-theme="dark"] .additional-resources-page .additional-resource-list>a{border-color:var(--border);color:var(--text)}
-html[data-theme="dark"] .additional-resources-page .additional-resource-list>a:hover{color:#aab4ff}
+.additional-resources-page .additional-resource-list{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;width:100%!important;max-width:720px!important;margin:30px 0 0!important}
+.additional-resources-page .additional-resource-list>a{display:flex!important;position:static!important;float:none!important;flex:0 0 auto!important;flex-direction:row!important;grid-column:auto!important;width:100%!important;min-width:0!important;max-width:none!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;padding:17px 2px!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;background:transparent!important;color:var(--text)!important;font-weight:700!important;text-decoration:none!important}
+.additional-resources-page .additional-resource-list>a:first-child{border-top:1px solid var(--border)!important}
+.additional-resources-page .additional-resource-list>a span:last-child{flex:0 0 auto;color:var(--muted);font-size:1.2rem}
+.additional-resources-page .additional-resource-list>a:hover{color:var(--primary,#5365e8)!important;padding-left:8px!important}
 </style>
 </body>
 </html>
