@@ -32,7 +32,7 @@ form.addEventListener("submit", async event => {
   if (age < 18 && (!guardian || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian))) {
     guardianFields.hidden = false;
     guardianEmail.required = true;
-    return showMessage(message,"Enter a valid parent or legal guardian email address.");
+    return showMessage(message,"Enter a valid parent or legal guardian email address different from your own.");
   }
   button.disabled = true;
   button.textContent = "Creating account…";
