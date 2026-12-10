@@ -49,6 +49,10 @@ export default async function handler(req,res){
     const userResponse=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token}});
     if(!userResponse.ok)return json(res,401,{error:"Your session is invalid. Sign in again."});
     const user=await userResponse.json();
+    const profiles=await db("profiles?select=id,role,guardian_consent_status&id=eq."+encodeURIComponent(user.id)+"&limit=1");
+    const profile=profiles?.[0];
+    if(!profile)return json(res,403,{error:"Your account profile could not be verified."});
+    if(profile.role!=="admin" && !["not_required","received"].includes(profile.guardian_consent_status))return json(res,403,{error:"Guardian consent is pending. Push notifications are unavailable until the consent process is complete."});
     const {action,subscription}=req.body||{};
     if(action==="subscribe"){
       if(!subscription?.endpoint||!subscription?.keys?.p256dh||!subscription?.keys?.auth||!subscription.endpoint.startsWith("https://"))return json(res,400,{error:"Invalid push subscription."});
