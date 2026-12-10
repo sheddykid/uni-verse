@@ -67,3 +67,57 @@ create policy "Admins update profiles for guardian consent"
 on public.profiles for update to authenticated
 using ((select private.is_admin()))
 with check ((select private.is_admin()));
+
+
+create or replace function private.guardian_consent_allows_access()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select coalesce((
+    select p.role = 'admin' or p.guardian_consent_status in ('not_required','received')
+    from public.profiles p
+    where p.id = (select auth.uid())
+  ), false);
+$function$;
+
+revoke all on function private.guardian_consent_allows_access() from public;
+grant usage on schema private to authenticated;
+grant execute on function private.guardian_consent_allows_access() to authenticated;
+
+do $block$
+declare
+  table_name text;
+  protected_tables text[] := array[
+    'course_resources','course_videos','course_video_links',
+    'quiz_question_bank','flashcard_question_bank',
+    'quiz_attempts','quiz_sessions','note_summary_history','note_summary_usage',
+    'student_timetable_events','student_push_subscriptions',
+    'student_mobile_push_subscriptions','verification_requests'
+  ];
+begin
+  foreach table_name in array protected_tables loop
+    if to_regclass('public.' || table_name) is not null then
+      execute format('drop policy if exists %I on public.%I', 'Require guardian consent for feature access', table_name);
+      execute format(
+        'create policy %I on public.%I as restrictive for all to authenticated using ((select private.guardian_consent_allows_access())) with check ((select private.guardian_consent_allows_access()))',
+        'Require guardian consent for feature access', table_name
+      );
+    end if;
+  end loop;
+end;
+$block$;
+
+drop policy if exists "Require guardian consent for private storage" on storage.objects;
+create policy "Require guardian consent for private storage"
+on storage.objects as restrictive for all to authenticated
+using (
+  bucket_id not in ('student-verification','summary-pdfs','course-resources','course-videos')
+  or (select private.guardian_consent_allows_access())
+)
+with check (
+  bucket_id not in ('student-verification','summary-pdfs','course-resources','course-videos')
+  or (select private.guardian_consent_allows_access())
+);
