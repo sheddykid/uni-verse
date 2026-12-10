@@ -43,7 +43,7 @@ begin
   if v_date_of_birth >= current_date then raise exception 'Date of birth must be in the past.'; end if;
   v_is_minor := current_date < (v_date_of_birth + interval '18 years')::date;
   v_guardian_email := nullif(lower(btrim(new.raw_user_meta_data ->> 'guardian_email')), '');
-  if v_is_minor and (v_guardian_email is null or length(v_guardian_email) > 254 or v_guardian_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$') then
+  if v_is_minor and (v_guardian_email is null or length(v_guardian_email) > 254 or v_guardian_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$') then
     raise exception 'A valid parent or legal guardian email is required for users under 18.';
   end if;
   begin v_department_id := v_department_text::uuid;
