@@ -32,7 +32,7 @@ else if(session) {
     mark.disabled=true;mark.textContent="Saving…";
     const {error}=await supabase.from("profiles").update({guardian_consent_status:"received",guardian_consent_received_at:new Date().toISOString()}).eq("id",profile.id);
     if(error){showMessage(message,"Could not record consent: "+error.message);mark.disabled=false;mark.textContent="Mark consent received";return;}
-    showMessage(message,"Guardian consent recorded. The student can now access the student area.",true);await load();
+    showMessage(message,"Guardian consent recorded. The student can now submit their university ID for administrator verification.",true);await load();
    });
    list.append(card);
   });
