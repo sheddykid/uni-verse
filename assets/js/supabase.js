@@ -41,14 +41,14 @@ export function requireProfile() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { location.replace("./index.html"); return null; }
       const { data: profile, error } = await supabase.from("profiles")
-        .select("id,full_name,matric_number,role,department_id,is_verified")
+        .select("id,full_name,matric_number,role,department_id,is_verified,guardian_consent_status")
         .eq("id", user.id).single();
       if (error || !profile) {
         await supabase.auth.signOut();
         location.replace("./index.html");
         return null;
       }
-      return { user, profile };
+      if (profile.role !== "admin" && ["awaiting_admin", "requested"].includes(profile.guardian_consent_status)) {\n        location.replace("./under-18-pending.html");\n        return null;\n      }\n      return { user, profile };
     })().catch(error => {
       profilePromise = null;
       throw error;
