@@ -28,7 +28,7 @@ if (deptError) {
   });
 }
 
-document.querySelector("#register-form").addEventListener("submit", async event => {
+document.querySelector("#register-form").addEventListener("submit", event => {
   event.preventDefault();
   const name = document.querySelector("#full-name").value.trim();
   const matric = document.querySelector("#matric").value.trim().toUpperCase();
@@ -44,22 +44,8 @@ document.querySelector("#register-form").addEventListener("submit", async event 
   if (!departmentId) return showMessage(message, "Select your department.");
   if (!termsAccepted) return showMessage(message, "You must accept the Terms and Conditions to register.");
 
-  const button = event.currentTarget.querySelector('button[type="submit"]');
-  button.disabled = true;
-  showMessage(message, "Creating your account…");
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: name, matric_number: matric, department_id: departmentId, verification_terms_accepted: true }
-    }
-  });
-  if (error) {
-    showMessage(message, error.message);
-    button.disabled = false;
-    return;
-  }
-  const confirmedEmail = (data.user?.email || email).trim().toLowerCase();
-  sessionStorage.setItem("uniVersePendingEmail", confirmedEmail);
-  location.assign("./verify-email.html");
+  sessionStorage.setItem("uniVersePendingRegistration", JSON.stringify({
+    name, matric, email, password, departmentId, termsAccepted: true
+  }));
+  location.assign("./date-of-birth.html");
 });
