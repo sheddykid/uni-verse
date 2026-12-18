@@ -203,6 +203,10 @@ A local HTTP server is required because the application uses JavaScript ES modul
 
 The frontend's Supabase connection is currently defined in `assets/js/supabase.js`. If you are configuring a different Supabase project, update the project URL and publishable key there.
 
+### Full-site Lighthouse audit
+
+The authenticated Lighthouse workflow in `.github/workflows/authenticated-lighthouse.yml` audits every root HTML page on mobile and desktop for performance, accessibility, best practices and SEO. It requires `UNI_VERSE_AUDIT_EMAIL` and `UNI_VERSE_AUDIT_PASSWORD` repository secrets for an administrator-capable test account. Reports are uploaded as a workflow artifact.
+
 ---
 
 ## 7. Supabase setup
